@@ -1,0 +1,23 @@
+# 仕様: README.md#このリポジトリを変えるとき
+# ID の重複と形、強さの値、INDEX.md との食い違い、切れたリンクを PR ごとに確かめる
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check.mjs
