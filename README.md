@@ -112,6 +112,14 @@ gh api "repos/silmo-yokohama/dev-guideline/contents/rules/agent.md?ref=v1" -H "A
 - タグを付ける、動かすのは、今は SilMo さんがする（[ROLE-02](rules/roles.md#role-02)）。マージで自動で進めるワークフローは、要るとなったら別に足す
 - まだタグに入っていない変更は、各リポジトリには効いていない
 
+## AI レビューへの渡し方
+
+AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](review-input/action.yml) をコミットの SHA で固定して呼び、この版の README.md、INDEX.md、`rules/` の全文をまとめ役に渡す。
+
+- 呼び出し元のリポジトリの GitHub のトークンでは、このリポジトリを読めない。action として呼ぶと、GitHub がこのリポジトリの中身ごと取り込むので読める。そのため、このリポジトリの Settings の Actions で、SilMo さんのアカウントのリポジトリから action を使えるようにしておく
+- 取り込めないとき、文書が 1 つでも欠けているときは、ジョブが止まってレビューが出ない。最新のコミットへの AI レビューがないとマージの条件（[FLOW-11](rules/workflow.md#flow-11)）がそろわないので、決まりを読めないまま OK が要らないと見なしてマージすることはない
+- 渡す文書を変えるときは、action の `files` の並びを直す
+
 ## このリポジトリを変えるとき
 
 - すべて PR を通し、マージの前に SilMo さんの OK を待つ（[APV-08](rules/approval.md#apv-08)）
