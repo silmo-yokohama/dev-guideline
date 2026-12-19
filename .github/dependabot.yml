@@ -1,0 +1,23 @@
+# 仕様: README.md#このリポジトリを変えるとき
+# 文書を確かめる道具（package.json）と、ワークフローの部品を、毎週まとめて上げる（DEP-01）
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Tokyo
+    # 出たばかりの版は乗っ取りに気づかれていないことがあるので、7 日待ってから PR を出す
+    cooldown:
+      default-days: 7
+    groups:
+      lint-tools:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7

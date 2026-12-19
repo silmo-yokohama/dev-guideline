@@ -93,7 +93,8 @@ function buildIndex(all) {
     }
     out.push("");
   }
-  return out.join("\n");
+  // 最後の空行は 1 つにする（markdownlint の MD012）
+  return out.join("\n").replace(/\n+$/, "");
 }
 
 /** GitHub が見出しから作る目印に近いものを作る */

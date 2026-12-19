@@ -1,0 +1,4 @@
+node_modules/
+# マージした決定記録は、誤字と状態のほかは書き換えない（DOC-13）。これから足す記録は確かめる
+docs/decisions/development-rules/0001-dev-guideline-repository.md
+docs/decisions/development-rules/0002-auto-release-tags.md

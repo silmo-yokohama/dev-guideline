@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "preset-ja-technical-writing": {
+      "sentence-length": {
+        "max": 100,
+        "skipPatterns": ["/`[^`]+`/g"]
+      },
+      "max-kanji-continuous-len": { "allow": ["個人情報保護委員会", "駆動開発実践"] }
+    },
+    "preset-ai-writing": true
+  }
+}
