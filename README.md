@@ -70,7 +70,7 @@ infra（silmo-yokohama/infra）は性質が違うので、この決まりを使�
 - ID は `頭-2 けたの番号`（例: `AGT-03`）。頭は文書ごとに決まっていて、番号は文書の中で通しにする。新しいルールは、その文書の一番大きい番号の次を使う
 - ID は変えない、使い回さない。やめたルールは見出しを残して「廃止（代わりは SEC-05）」と書く。外のリンクと AI レビューの指摘が切れないようにするため
 - 目印は ID だけで作る（`<a id="agt-03"></a>`）。見出しの言葉を直しても `rules/agent.md#agt-03` は変わらない
-- 外から指すときは、文書のリンクに ID の目印を付ける（`https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/agent.md#agt-03`）。文中では ID で呼ぶ（「AGT-03 に当たる」）
+- 外から指すときは、文書のリンクに ID の目印を付ける。例: `https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/agent.md#agt-03`。文中では ID で呼ぶ（「AGT-03 に当たる」）
 
 ## 上書きの書き方
 
@@ -103,13 +103,13 @@ overrides:
 gh api "repos/silmo-yokohama/dev-guideline/contents/rules/agent.md?ref=v1" -H "Accept: application/vnd.github.raw"
 ```
 
-読めないときは、作業を始めずに SilMo さんに伝える。決まりを知らないまま進めないため。
+読めないときは、作業を始める前に SilMo さんへ伝える。決まりを知らないまま進めないため。
 
 ## 版の決まり
 
 - 動く大きい版のタグ `v1` と、動かさない版のタグ `v1.N.M` を付ける。各リポジトリの文書は `blob/v1/…` で指し、AI レビューは動かさない版で固定して読む
 - ルールを足す、きびしくする、言葉を直すときは小さい版を上げる。ゆるめる、やめる、ID の付け方を変えるときは、変わることを [CHANGELOG.md](CHANGELOG.md) に ID で書く。呼び出し側の書き換えが要るときだけ `v2` にする
-- タグは、main にマージされたときに [release.yml](.github/workflows/release.yml) が自動で付ける。`v1` をそのマージコミットへ進め、動かさない版のタグ `v1.0.N` を付ける。このリポジトリの PR はすべてマージの前に SilMo さんの OK を待つので（[APV-08](rules/approval.md#apv-08)）、マージの OK がそのまま各リポジトリに配る OK になる。作りは ai-review の [版の決まり](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#版の決まり) と同じ
+- タグは、main へのマージのときに [release.yml](.github/workflows/release.yml) が自動で付ける。`v1` をそのマージコミットへ進め、動かさない版のタグ `v1.0.N` を付ける。このリポジトリの PR はすべてマージの前に SilMo さんの OK を待つので（[APV-08](rules/approval.md#apv-08)）、マージの OK がそのまま各リポジトリへ配る OK になる。作りは ai-review の [版の決まり](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#版の決まり) と同じ
 - 配る範囲に PR のマージで入っていないコミット（直接 push）があるときと、`v1` が前の版へ戻されているときは、`v1` を動かさずに止まる
 - ワークフローのファイルを変えるマージでは、GitHub がタグの移動を拒むことがある。そのときは次のマージで追いつく。待てないときは、SilMo さんが PC から `v1` を進め、版のタグも付ける（[ROLE-02](rules/roles.md#role-02)）
 - 前の版へ戻すときは、SilMo さんが PC から `v1` を戻したい版のタグのコミットへ動かす。そのあとのマージでは `v1` は動かず、まずい変更を取り消す PR をマージしてから、SilMo さんが PC から `v1` を進め直す
@@ -122,10 +122,13 @@ AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](rev
 
 - 呼び出し元のリポジトリの GitHub のトークンでは、このリポジトリを読めない。action として呼ぶと、GitHub がこのリポジトリの中身ごと取り込むので読める。そのため、このリポジトリの Settings の Actions で、SilMo さんのアカウントのリポジトリから action を使えるようにしておく
 - 取り込めないとき、文書が 1 つでも欠けているときは、ジョブが止まってレビューが出ない。最新のコミットへの AI レビューがないとマージの条件（[FLOW-11](rules/workflow.md#flow-11)）がそろわないので、決まりを読めないまま OK が要らないと見なしてマージすることはない
-- 渡す文書を変えるときは、action の `files` の並びを直す。出力の形（文書ごとの見出しの行と、その前の空行・`---`・空行）と、INDEX.md の分野の見出しの形（`## [分野](rules/文書.md)`）は、ai-review の `scripts/guideline.mjs` が確かめている。変えるときは ai-review も合わせる
+- 渡す文書を変えるときは、action の `files` の並びを直す。出力の形（文書ごとの見出しの行と、その前の空行・`---`・空行）は、ai-review の `scripts/guideline.mjs` が確かめている。INDEX.md の分野の見出しの形（`## [分野](rules/文書.md)`）も同じ。変えるときは ai-review も合わせる
 
 ## このリポジトリを変えるとき
 
 - すべて PR を通し、マージの前に SilMo さんの OK を待つ（[APV-08](rules/approval.md#apv-08)）
 - ルールを足す、変えるときは、同じ PR で [INDEX.md](INDEX.md)、[CHANGELOG.md](CHANGELOG.md)、要れば [対応表](mappings/ds-930.md) も直す
 - INDEX.md は手で書かず、`node scripts/check.mjs --write` で作る。`node scripts/check.mjs` は、ID の重複と形、強さと確かめ方の値、INDEX.md との食い違い、切れたリンクを確かめる。PR ごとに CI でも回る。Node の標準だけで動き、部品は入れない
+- 文章は [textlint](https://github.com/textlint/textlint) で確かめる。技術文書の決まりの束（ja-technical-writing）と、AI が書いたような言い回しを見つける束（ai-writing）を使う。設定は [.textlintrc.json](.textlintrc.json) にある。1 文 100 字まで、読点は 1 文に 3 つまで、同じ助詞を 1 文で重ねない、など。直せない名前は設定の `allow` に足す
+- Markdown の形は [markdownlint](https://github.com/DavidAnson/markdownlint-cli2) で確かめる。日本語の文書に合わないルール（1 行の長さ、HTML、表の列のそろえ方、見出しの段）は [.markdownlint-cli2.jsonc](.markdownlint-cli2.jsonc) で外し、理由も書いてある
+- 2 つの道具は `npm ci --ignore-scripts` で入れ、`npm run lint:text` と `npm run lint:md` で回す。版は固定し（`.npmrc` の `save-exact`）、Dependabot が 7 日待ってから上げる（[DEP-01](rules/supply-chain.md#dep-01)〜[DEP-03](rules/supply-chain.md#dep-03)）。マージした決定記録は書き換えないので（[DOC-13](rules/docs.md#doc-13)）、[.textlintignore](.textlintignore) で外す

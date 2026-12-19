@@ -75,9 +75,12 @@
 
 - 強さ: 標準
 - 確かめ方: AI レビュー
-- 決まり: PR の本文の「AI の使い方」に、使った AI の道具（Claude Code、Claude Duet など）、AI がやった範囲（調べた、書いた、テストを足した、など）、SilMo さんが見たところを書く。SilMo さんが見ていないときは「見ていない」と書く
+- 決まり: PR の本文の「AI の使い方」に、次の 3 つを書く。SilMo さんが見ていないときは「見ていない」と書く
+  - 使った AI の道具（Claude Code、Claude Duet など）
+  - AI がやった範囲（調べた、書いた、テストを足した、など）
+  - SilMo さんが見たところ
 - 理由: AI の出力は人が確かめて採否を決めるため、どこまで AI が作り、どこを人が見たかを、あとから PR で追えるようにするため。組織向けの利用記録の代わりに、PR を記録の置き場所にする
-- 出典: DS-930 1.4.3（組織の利用記録を、PR の本文に書く形に軽くした）
+- 出典: DS-930 1.4.3（組織の利用記録を、PR の本文へ書く形に軽くした）
 - 当てはめ: 各リポジトリは PR のひな形に「AI の使い方」の欄を置く。Dependabot の PR は欄がなくてよい
 
 <a id="flow-08"></a>
@@ -107,7 +110,12 @@
 - 強さ: 必須
 - 確かめ方: 作業する AI
 - 決まり: squash でマージする。main のコミットは、題を「PR のタイトル (#番号)」にし、本文に PR のコミットの題を箇条書きで並べる。GitHub の既定のメッセージはこの形にならないので、マージするときに書き直す。PR のタイトルは日本語の 1 行にしておく
-  - API でマージするときは、題を `commit_title` に、本文を `commit_message` に入れる（`gh api -X PUT repos/{owner}/{name}/pulls/{番号}/merge -f merge_method=squash -f sha={head の sha} -f commit_title='{題}' -F commit_message=@{本文のファイル}`）
+  - API でマージするときは、題を `commit_title` に、本文を `commit_message` に入れる
+
+    ```bash
+    gh api -X PUT repos/{owner}/{name}/pulls/{番号}/merge -f merge_method=squash -f sha={head の sha} -f commit_title='{題}' -F commit_message=@{本文のファイル}
+    ```
+
   - 画面でマージするときは、確定の前に題と本文を書き直す
 - 理由: main の履歴を、PR 1 つにつき 1 コミットの読める形にするため
 - 出典: ai-review `rules/workflow.md`
@@ -138,9 +146,9 @@
 - 確かめ方: 作業する AI
 - 決まり: 部品の更新の道具（Dependabot）の PR は、AI レビューのラベルが付いて出るようにし、ふつうの PR と同じ流れで検査とレビューを通す
   - **見分け方と OK が要るか:** [APV-11](approval.md#apv-11) にある。本文に「SilMo さんの OK」の欄はないので、変わったファイルと上がる版から [OK が要る変更](approval.md#ok-required) に当てはめる
-  - **手で push したとき:** Dependabot のほかの人が、コミットを足す、rebase する、ぶつかりを直して force push するなど、ブランチに手で push したときの扱いは [APV-11](approval.md#apv-11) のとおり
+  - **手で push したとき:** Dependabot 以外の人がブランチに手で push したとき（コミットを足す、rebase する、force push するなど）の扱いは、[APV-11](approval.md#apv-11) のとおり
   - **ブランチを最新にするとき:** 画面の「Update branch」ではなく、PR に `@dependabot rebase` とコメントして Dependabot に作り直させる。ほかの人が push したあとは `@dependabot rebase` が断られるので、`@dependabot recreate` で作り直させる。作り直したあとのコミットがすべて Dependabot のものなら、また Dependabot の PR として扱う。`recreate` は手で入れた変更を上書きするので、残したい手の変更があるときは使わず、ふつうの PR のまま扱う
-  - **Dependabot が自分で push したとき:** ほかの PR とぶつかって作り直したとき、まとめた PR に新しい版を足したとき、`@dependabot rebase` や `@dependabot recreate` で作り直させたときは、AI レビューがやり直さない。中身が変わることもあり、マージの条件は最新のコミットへのレビューなので、マージの前に AI レビューのラベルを外して付け直す。レビューが始まっていないときも同じ
+  - **Dependabot が自分で push したとき:** AI レビューはやり直さない。ほかの PR とぶつかって作り直したとき、まとめた PR に新しい版を足したとき、`@dependabot rebase` や `recreate` で作り直させたときが当たる。中身が変わることもあり、マージの条件は最新のコミットへのレビューなので、マージの前に AI レビューのラベルを外して付け直す。レビューが始まっていないときも同じ
   - **マージしない更新:** 理由をコメントに書いてから閉じる
 - 理由: 待たずに入れる更新でも、最新の中身をレビューしてから入れるため
 - 出典: ai-review `rules/workflow.md`
