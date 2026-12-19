@@ -109,16 +109,20 @@ gh api "repos/silmo-yokohama/dev-guideline/contents/rules/agent.md?ref=v1" -H "A
 
 - 動く大きい版のタグ `v1` と、動かさない版のタグ `v1.N.M` を付ける。各リポジトリの文書は `blob/v1/…` で指し、AI レビューは動かさない版で固定して読む
 - ルールを足す、きびしくする、言葉を直すときは小さい版を上げる。ゆるめる、やめる、ID の付け方を変えるときは、変わることを [CHANGELOG.md](CHANGELOG.md) に ID で書く。呼び出し側の書き換えが要るときだけ `v2` にする
-- タグを付ける、動かすのは、今は SilMo さんがする（[ROLE-02](rules/roles.md#role-02)）。マージで自動で進めるワークフローは、要るとなったら別に足す
+- タグは、main にマージされたときに [release.yml](.github/workflows/release.yml) が自動で付ける。`v1` をそのマージコミットへ進め、動かさない版のタグ `v1.0.N` を付ける。このリポジトリの PR はすべてマージの前に SilMo さんの OK を待つので（[APV-08](rules/approval.md#apv-08)）、マージの OK がそのまま各リポジトリに配る OK になる。作りは ai-review の [版の決まり](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#版の決まり) と同じ
+- 配る範囲に PR のマージで入っていないコミット（直接 push）があるときと、`v1` が前の版へ戻されているときは、`v1` を動かさずに止まる
+- ワークフローのファイルを変えるマージでは、GitHub がタグの移動を拒むことがある。そのときは次のマージで追いつく。待てないときは、SilMo さんが PC から `v1` を進め、版のタグも付ける（[ROLE-02](rules/roles.md#role-02)）
+- 前の版へ戻すときは、SilMo さんが PC から `v1` を戻したい版のタグのコミットへ動かす。そのあとのマージでは `v1` は動かず、まずい変更を取り消す PR をマージしてから、SilMo さんが PC から `v1` を進め直す
+- AI レビューは、`v1` ではなく固定した SHA で読む。そのため、マージしてから ai-review が SHA を上げる PR をマージするまでの間は、作業する AI（`v1` を読む）が AI レビューより新しい版を読む。AI レビューは古い版の決まりで見るだけで、SHA を上げれば追いつく
 - まだタグに入っていない変更は、各リポジトリには効いていない
 
 ## AI レビューへの渡し方
 
-AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](review-input/action.yml) をコミットの SHA で固定して呼び、この版の README.md、INDEX.md、`rules/` の全文をまとめ役に渡す。
+AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](review-input/action.yml) をコミットの SHA で固定して呼び、この版の README.md、INDEX.md、`rules/` の全文を受け取る。全文はファイルに置いてまとめ役が読み、手順には INDEX.md と `rules/approval.md` だけを入れる（[ai-review の動き方](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#動き方)）。
 
 - 呼び出し元のリポジトリの GitHub のトークンでは、このリポジトリを読めない。action として呼ぶと、GitHub がこのリポジトリの中身ごと取り込むので読める。そのため、このリポジトリの Settings の Actions で、SilMo さんのアカウントのリポジトリから action を使えるようにしておく
 - 取り込めないとき、文書が 1 つでも欠けているときは、ジョブが止まってレビューが出ない。最新のコミットへの AI レビューがないとマージの条件（[FLOW-11](rules/workflow.md#flow-11)）がそろわないので、決まりを読めないまま OK が要らないと見なしてマージすることはない
-- 渡す文書を変えるときは、action の `files` の並びを直す
+- 渡す文書を変えるときは、action の `files` の並びを直す。出力の形（文書ごとの見出しの行と、その前の空行・`---`・空行）と、INDEX.md の分野の見出しの形（`## [分野](rules/文書.md)`）は、ai-review の `scripts/guideline.mjs` が確かめている。変えるときは ai-review も合わせる
 
 ## このリポジトリを変えるとき
 
