@@ -1,0 +1,21 @@
+# 仕様: README.md#このリポジトリを変えるとき
+# AI レビューの呼び出し口。中身は silmo-yokohama/ai-review の再利用ワークフローにある（呼び方は DEP-04 の例外で @v1）。
+# ラベルは使わず、下書きでない PR すべてをレビューする。決まりの PR は、どれも全部のリポジトリに効くため。
+# 手で流す再レビューは入れない（infra の役割の条件にこのリポジトリの main を載せていないため）。
+name: AI review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review, synchronize]
+
+permissions: {}
+
+jobs:
+  review:
+    uses: silmo-yokohama/ai-review/.github/workflows/review.yml@v1
+    # 再利用ワークフローのジョブと同じ権限を渡す。これより広くも狭くもしない
+    permissions:
+      contents: read
+      pull-requests: write
+      checks: read
+      id-token: write

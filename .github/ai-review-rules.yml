@@ -1,0 +1,12 @@
+# 仕様: https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#担当と-ok-の一覧
+# AI レビューの担当と、SilMo さんの OK が要る変更の一覧（dev-guideline）。
+# AI レビューは、PR の base のコミットのこの一覧で判定し、まとめ役はそこに足すことだけができる。
+approval:
+  # このリポジトリを変える PR は、すべての開発リポジトリに効くので、どれも OK を待つ
+  - item: APV-08 共通の決まりのリポジトリ
+    paths: ["**"]
+reviewers:
+  security: [.github/, review-input/, rules/approval.md, rules/secrets.md, rules/supply-chain.md, rules/agent.md, package.json, package-lock.json, .npmrc]
+  performance: []
+  test: [scripts/]
+  refactoring: [.github/, review-input/, scripts/]

@@ -122,7 +122,12 @@ AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](rev
 
 - 呼び出し元のリポジトリの GitHub のトークンでは、このリポジトリを読めない。action として呼ぶと、GitHub がこのリポジトリの中身ごと取り込むので読める。そのため、このリポジトリの Settings の Actions で、SilMo さんのアカウントのリポジトリから action を使えるようにしておく
 - 取り込めないとき、文書が 1 つでも欠けているときは、ジョブが止まってレビューが出ない。最新のコミットへの AI レビューがないとマージの条件（[FLOW-11](rules/workflow.md#flow-11)）がそろわないので、決まりを読めないまま OK が要らないと見なしてマージすることはない
-- 渡す文書を変えるときは、action の `files` の並びを直す。出力の形（文書ごとの見出しの行と、その前の空行・`---`・空行）は、ai-review の `scripts/guideline.mjs` が確かめている。INDEX.md の分野の見出しの形（`## [分野](rules/文書.md)`）も同じ。変えるときは ai-review も合わせる
+- 渡す文書を変えるときは、action の `files` の並びを直す
+- ai-review は、次の形に頼っている。変えるときは ai-review も合わせる
+  - 出力の形: 文書ごとの見出しの行と、その前の空行・`---`・空行（ai-review の `scripts/guideline.mjs` が確かめる）
+  - INDEX.md の分野の見出しの形: `## [分野](rules/文書.md)`（同じ）
+  - `rules/approval.md` の「OK が要る変更」の節: ai-review の手順が、OK が要る項目としてこの節を指す
+  - ルールの見出しの形: `### ID 題` と、その前の目印（このリポジトリの `scripts/check.mjs` も頼っている）
 
 ## このリポジトリを変えるとき
 
@@ -131,4 +136,5 @@ AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](rev
 - INDEX.md は手で書かず、`node scripts/check.mjs --write` で作る。`node scripts/check.mjs` は、ID の重複と形、強さと確かめ方の値、INDEX.md との食い違い、切れたリンクを確かめる。PR ごとに CI でも回る。Node の標準だけで動き、部品は入れない
 - 文章は [textlint](https://github.com/textlint/textlint) で確かめる。技術文書の決まりの束（ja-technical-writing）と、AI が書いたような言い回しを見つける束（ai-writing）を使う。設定は [.textlintrc.json](.textlintrc.json) にある。1 文 100 字まで、読点は 1 文に 3 つまで、同じ助詞を 1 文で重ねない、など。直せない名前は設定の `allow` に足す
 - Markdown の形は [markdownlint](https://github.com/DavidAnson/markdownlint-cli2) で確かめる。日本語の文書に合わないルール（1 行の長さ、HTML、表の列のそろえ方、見出しの段）は [.markdownlint-cli2.jsonc](.markdownlint-cli2.jsonc) で外し、理由も書いてある
+- 下書きでない PR は、ai-review の AI レビューが動く（[.github/workflows/ai-review.yml](.github/workflows/ai-review.yml)）。このリポジトリだけの観点は [.github/ai-review.md](.github/ai-review.md)、担当と OK の一覧は [.github/ai-review-rules.yml](.github/ai-review-rules.yml) にある
 - 2 つの道具は `npm ci --ignore-scripts` で入れ、`npm run lint:text` と `npm run lint:md` で回す。版は固定し（`.npmrc` の `save-exact`）、Dependabot が 7 日待ってから上げる（[DEP-01](rules/supply-chain.md#dep-01)〜[DEP-03](rules/supply-chain.md#dep-03)）。マージした決定記録は書き換えないので（[DOC-13](rules/docs.md#doc-13)）、[.textlintignore](.textlintignore) で外す
