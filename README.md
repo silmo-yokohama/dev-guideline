@@ -93,7 +93,7 @@ overrides:
 - 各リポジトリの決まりは、この決まりに足して、きびしくすることだけができる。ゆるめられるのは、標準のルールを [上書き](#上書きの書き方) するときだけ。食い違ったら、きびしいほうに従う
 - 各リポジトリは、この決まりを技術に当てはめたもの（たとえば「画面を描く部品」がどの部品か、データベースの変更がどのフォルダか）を書く。OK が要る変更のうちファイルの場所や部品の版で決まるものは担当と OK の一覧に、ほかは自分の文書に書く（[APV-13](rules/approval.md#apv-13)）。書いていないところは、この決まりの言葉のまま当てはめ、迷ったらきびしいほうに取る
 - 各リポジトリの文書からは、この決まりを `https://github.com/silmo-yokohama/dev-guideline/blob/v1/…` で指す。中身は写さない
-- AI レビューは、[approval.md](rules/approval.md) とそこから指す決まりで、PR に SilMo さんの OK が要るかを判断する
+- AI レビューは、[approval.md](rules/approval.md) とそこから指す決まりで、PR に SilMo さんの OK が要るかを判断する。どの文書を渡すかと仕組みは [ai-review の README](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#動き方) にある
 
 ## 読み方
 
