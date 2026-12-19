@@ -1,0 +1,39 @@
+# 仕様: README.md#ai-レビューへの渡し方
+# AI レビュー（silmo-yokohama/ai-review）のまとめ役に渡す、この版の決まりの全文を出す。
+# 呼び出し元のリポジトリの GitHub のトークンでは、この非公開のリポジトリを checkout できない。
+# action として使うと、GitHub がこのリポジトリの中身ごと取り込むので、決まりの文書を読める。
+# ai-review は、この action をコミットの SHA で固定して呼ぶ。取り込めないときはジョブが止まり、レビューは出ない。
+name: dev-guideline review input
+description: AI レビューのまとめ役に渡す、この版の dev-guideline の決まりの全文を出す
+
+outputs:
+  text:
+    description: README.md、INDEX.md、rules/ の全文をつないだもの
+    value: ${{ steps.read.outputs.text }}
+
+runs:
+  using: composite
+  steps:
+    - id: read
+      shell: bash
+      run: |
+        set -euo pipefail
+        base="${GITHUB_ACTION_PATH}/.."
+        # OK が要る範囲（approval）を先に置き、ほかは README の文書の一覧の順にする
+        files="README.md INDEX.md rules/approval.md rules/roles.md rules/workflow.md rules/agent.md rules/secrets.md rules/supply-chain.md rules/quality.md rules/docs.md rules/cost.md"
+        delim="DEV_GUIDELINE_$(openssl rand -hex 16)"
+        {
+          echo "text<<${delim}"
+          for f in ${files}; do
+            # 1 つでも読めなければ止める。欠けた決まりでレビューしないため
+            test -f "${base}/${f}"
+            echo
+            echo "---"
+            echo
+            echo "以下は dev-guideline の ${f} の全文"
+            echo
+            cat "${base}/${f}"
+            echo
+          done
+          echo "${delim}"
+        } >> "$GITHUB_OUTPUT"
