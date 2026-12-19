@@ -2,6 +2,15 @@
 
 版ごとに、足した、変えた、やめたルールの ID を書く。版の上げ方は [README の版の決まり](README.md#版の決まり) にある。
 
+## v1.0.6
+
+- このリポジトリの PR にも AI レビューを入れた。ルールの変更はない
+  - 呼び出しは .github/workflows/ai-review.yml、観点は .github/ai-review.md、担当と OK は .github/ai-review-rules.yml
+
+## v1.0.5
+
+- CI の部品（actions/checkout と actions/setup-node）を v7 に上げた。ルールの変更はない
+
 ## v1.0.4
 
 - COST-01 を「無料の枠の中で作るのを前提にする」に直した。有料のものも、SilMo さんが金額を見て OK すれば使える（ゆるめる変更）
