@@ -61,6 +61,7 @@
 | [AGT-02](rules/agent.md#agt-02) | 必須 | AI レビュー | AI に本番を直接変えさせない |
 | [AGT-03](rules/agent.md#agt-03) | 必須 | AI レビュー | テストの期待値を AI の都合で書き換えない |
 | [AGT-04](rules/agent.md#agt-04) | 必須 | 作業する AI | 同じ方針で 2 回失敗したら止まる |
+| [AGT-05](rules/agent.md#agt-05) | 必須 | 作業する AI | AI レビューの前に自分で見て直す |
 
 ## [SEC 秘密と個人的なこと](rules/secrets.md)
 
