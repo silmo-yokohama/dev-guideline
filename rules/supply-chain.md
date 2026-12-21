@@ -8,7 +8,7 @@
 
 - 強さ: 標準
 - 確かめ方: AI レビュー
-- 決まり: 部品の更新は、部品の更新の道具（Dependabot）が出す PR で行う。出たばかりの版は 7 日待ってから出す（`cooldown`）
+- 決まり: 部品の更新は、部品の更新の道具（Dependabot）が出す PR で行う。出たばかりの版は 7 日待ってから出す（`cooldown`）。例外は、各リポジトリが検査の道具として GitHub から直接入れる silmo-yokohama/dev-guideline だけ。動かさない版のタグ（`v1.0.N`）と lock ファイルで固定し、手で PR を出して上げてよい。このために、npm の `allow-git=root` までは認める
 - 理由: 乗っ取られた版の多くは、数日のうちに見つかって取り下げられるため
 - 出典: ai-review `rules/safety.md`
 

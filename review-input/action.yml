@@ -20,7 +20,7 @@ runs:
         set -euo pipefail
         base="${GITHUB_ACTION_PATH}/.."
         # OK が要る範囲（approval）を先に置き、ほかは README の文書の一覧の順にする
-        files="README.md INDEX.md rules/approval.md rules/roles.md rules/workflow.md rules/agent.md rules/secrets.md rules/supply-chain.md rules/quality.md rules/docs.md rules/cost.md"
+        files="README.md INDEX.md rules/approval.md rules/roles.md rules/workflow.md rules/agent.md rules/secrets.md rules/supply-chain.md rules/quality.md rules/docs.md rules/nextjs.md rules/cost.md"
         delim="DEV_GUIDELINE_$(openssl rand -hex 16)"
         {
           echo "text<<${delim}"

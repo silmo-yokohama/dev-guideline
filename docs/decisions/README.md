@@ -15,4 +15,8 @@ ai-review にいたころの決定記録（0001〜0007）は、ai-review の [�
 | [0001](development-rules/0001-dev-guideline-repository.md) | 共通の決まりを dev-guideline に移し、ID と 3 段の強さを付ける      | 決定 | [README](../../README.md) |
 | [0002](development-rules/0002-auto-release-tags.md)        | マージでタグを自動で付ける                                           | 決定 | [README の版の決まり](../../README.md#版の決まり) |
 | [0003](development-rules/0003-japanese-text-lint.md)       | 日本語の文章と Markdown の形を CI で確かめる                       | 決定 | [README の変えるとき](../../README.md#このリポジトリを変えるとき) |
-| [0004](development-rules/0004-self-check-before-ai-review.md) | AI レビューの動き方は変えず、前のセルフチェックで回数を減らす | 決定 | [AGT-05](../../rules/agent.md#agt-05) |
+| [0004](development-rules/0004-self-check-before-ai-review.md) | AI レビューの動き方は変えず、前のセルフチェックで回数を減らす | 一部変更（0008） | [AGT-05](../../rules/agent.md#agt-05) |
+| [0006](development-rules/0006-specs-and-design.md) | 仕様書と設計書を分け、節の ID で結ぶ | 決定 | [DOC](../../rules/docs.md)、[QA-12、QA-13](../../rules/quality.md#qa-12) |
+| [0007](development-rules/0007-nextjs-folders.md) | Next.js の部品は、アプリの言葉を知っているかで分ける | 決定 | [NEXT](../../rules/nextjs.md) |
+| [0008](development-rules/0008-checks-before-commit.md) | 軽い検査をコミットの前にも回し、道具はこのリポジトリから入れる | 決定 | [QA-14](../../rules/quality.md#qa-14)、[AGT-05](../../rules/agent.md#agt-05)、[tools/README.md](../../tools/README.md) |
+| [0009](development-rules/0009-sast-tools.md) | SAST は、公開なら CodeQL、非公開なら Lint で回す | 決定 | [QA-15](../../rules/quality.md#qa-15) |

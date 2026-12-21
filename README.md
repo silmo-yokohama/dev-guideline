@@ -8,24 +8,27 @@ infra（silmo-yokohama/infra）は性質が違うので、この決まりを使�
 
 決まりは分野ごとの文書に分け、1 件ずつに変わらない ID を振る。全部の一覧は [INDEX.md](INDEX.md) にある。
 
-| 文書                                           | ID の頭 | 中身                                                                     |
-| ---------------------------------------------- | ------- | ------------------------------------------------------------------------ |
-| [rules/roles.md](rules/roles.md)               | ROLE    | 役割と決定権。SilMo さん、作業する AI、AI レビューがそれぞれ何を決めるか |
-| [rules/approval.md](rules/approval.md)         | APV     | SilMo さんの OK が要る範囲と、OK の頼み方                                |
-| [rules/workflow.md](rules/workflow.md)         | FLOW    | ブランチ、コミット、PR、マージの流れ、部品の更新の PR の扱い             |
-| [rules/agent.md](rules/agent.md)               | AGT     | 作業する AI の決まり（権限、テスト、止まる条件）                         |
-| [rules/secrets.md](rules/secrets.md)           | SEC     | 秘密と個人的なこと                                                       |
-| [rules/supply-chain.md](rules/supply-chain.md) | DEP     | 部品の取り込みの守り                                                     |
-| [rules/quality.md](rules/quality.md)           | QA      | 自動の検査、テスト、書き方、部品を足すとき                               |
-| [rules/docs.md](rules/docs.md)                 | DOC     | 文書の置き方、仕様書の決まり、決定記録の決まり                           |
-| [rules/cost.md](rules/cost.md)                 | COST    | お金                                                                     |
+| 文書 | ID の頭 | 中身 |
+| --- | --- | --- |
+| [rules/roles.md](rules/roles.md) | ROLE | 役割と決定権。SilMo さん、作業する AI、AI レビューがそれぞれ何を決めるか |
+| [rules/approval.md](rules/approval.md) | APV | SilMo さんの OK が要る範囲と、OK の頼み方 |
+| [rules/workflow.md](rules/workflow.md) | FLOW | ブランチ、コミット、PR、マージの流れ、部品の更新の PR の扱い |
+| [rules/agent.md](rules/agent.md) | AGT | 作業する AI の決まり（権限、テスト、止まる条件） |
+| [rules/secrets.md](rules/secrets.md) | SEC | 秘密と個人的なこと |
+| [rules/supply-chain.md](rules/supply-chain.md) | DEP | 部品の取り込みの守り |
+| [rules/quality.md](rules/quality.md) | QA | 自動の検査、テスト、書き方、部品を足すとき |
+| [rules/docs.md](rules/docs.md) | DOC | 文書の置き方、仕様書と設計書の決まり、決定記録の決まり |
+| [rules/nextjs.md](rules/nextjs.md) | NEXT | Next.js のフォルダ、使ってよい向き、部品の分け方。使うリポジトリだけ |
+| [rules/cost.md](rules/cost.md) | COST | お金 |
 
 ほかの置き場所は次のとおり。
 
 - [mappings/ds-930.md](mappings/ds-930.md): デジタル庁「AI 駆動開発実践ガイドブック」（DS-930）の項目と、この決まりの対応表
 - [docs/decisions/](docs/decisions/README.md): この決まりについて、なぜそう決めたか
 - [CHANGELOG.md](CHANGELOG.md): 版ごとに、足した、変えた、やめたルールの ID
-- AI レビューの指摘への応え方（[指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md)）と、新しいプロジェクトのひな形（[templates/project/](https://github.com/silmo-yokohama/ai-review/blob/v1/templates/project/README.md)）は、今は ai-review にある
+- [templates/](templates/README.md): 新しいプロジェクトのひな形（文書の型と検査の一式）
+- [tools/](tools/README.md): 各リポジトリが文書を確かめるときに入れて使う道具
+- AI レビューの指摘への応え方（[指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md)）は ai-review にある
 
 ## ルールの形
 
@@ -55,11 +58,11 @@ infra（silmo-yokohama/infra）は性質が違うので、この決まりを使�
 
 各ルールに、守られていないときに止めるかどうかで 3 段の強さを付ける。
 
-| 強さ | 守られていないとき                | プロジェクトで変えられるか | 向くルールの例                                  |
-| ---- | --------------------------------- | -------------------------- | ----------------------------------------------- |
-| 必須 | 止める                            | 変えられない               | 鍵をコードに書かない。main に直接 push しない   |
-| 標準 | 上書きがなければ止める            | 理由を書いて上書きできる   | 部品を 7 日待つ。ブランチの名前                 |
-| 推奨 | 止めない（AI レビューは指摘だけ） | 上書きは要らない           | 1 つの PR に 1 つのまとまり。コメントに「なぜ」 |
+| 強さ | 守られていないとき | プロジェクトで変えられるか | 向くルールの例 |
+| --- | --- | --- | --- |
+| 必須 | 止める | 変えられない | 鍵をコードに書かない。main に直接 push しない |
+| 標準 | 上書きがなければ止める | 理由を書いて上書きできる | 部品を 7 日待つ。ブランチの名前 |
+| 推奨 | 止めない（AI レビューは指摘だけ） | 上書きは要らない | 1 つの PR に 1 つのまとまり。コメントに「なぜ」 |
 
 - **必須は少なく保つ:** 本当に例外のないものだけにする。多すぎると、上書きできない代わりにルールそのものを書き換える PR が増える
 - **止めるのは確かめられるルールだけ:** 確かめ方が「作業する AI」のルール（作業中のふるまい）は、PR を見ても守ったかが分からないので、標準に置かない。推奨か、作業する AI への指示としての必須にする
@@ -86,7 +89,6 @@ overrides:
 - 1 件に `rule` と `reason` を書く。`reason` には、なぜそのリポジトリで使わないかを書く
 - AI レビューは、上書きを PR の base（マージ先）のコミットから読む。止められた PR の中で上書きを足して通すことはできない
 - 上書きを足す、変える、消す PR は、SilMo さんの OK が要る（[APV-06](rules/approval.md#apv-06)）
-- AI レビューが `overrides` を読めるようになるまでは、各リポジトリはこの欄を書かない。今の ai-review は知らない欄をエラーにするため。読めるようにする変更は ai-review の PR で入れる
 
 ## 各リポジトリとの関係
 
@@ -128,13 +130,15 @@ AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](rev
   - INDEX.md の分野の見出しの形: `## [分野](rules/文書.md)`（同じ）
   - `rules/approval.md` の「OK が要る変更」の節: ai-review の手順が、OK が要る項目としてこの節を指す
   - ルールの見出しの形: `### ID 題` と、その前の目印（このリポジトリの `scripts/check.mjs` も頼っている）
+  - 全文の大きさ: 110,000 バイトまで。超えるとレビューが止まるので、型や使い方は `rules/` の外に置く
 
 ## このリポジトリを変えるとき
 
 - すべて PR を通し、マージの前に SilMo さんの OK を待つ（[APV-08](rules/approval.md#apv-08)）
 - ルールを足す、変えるときは、同じ PR で [INDEX.md](INDEX.md)、[CHANGELOG.md](CHANGELOG.md)、要れば [対応表](mappings/ds-930.md) も直す
-- INDEX.md は手で書かず、`node scripts/check.mjs --write` で作る。`node scripts/check.mjs` は、ID の重複と形、強さと確かめ方の値、INDEX.md との食い違い、切れたリンクを確かめる。PR ごとに CI でも回る。Node の標準だけで動き、部品は入れない
-- 文章は [textlint](https://github.com/textlint/textlint) で確かめる。技術文書の決まりの束（ja-technical-writing）と、AI が書いたような言い回しを見つける束（ai-writing）を使う。設定は [.textlintrc.json](.textlintrc.json) にある。1 文 100 字まで、読点は 1 文に 3 つまで、同じ助詞を 1 文で重ねない、など。直せない名前は設定の `allow` に足す
+- INDEX.md は手で書かず、`node scripts/check.mjs --write` で作る。`node scripts/check.mjs` は、ID の重複と形、強さと確かめ方の値、INDEX.md との食い違い、AI レビューに渡す文書の抜けと大きさ、切れたリンクを確かめる。PR ごとに CI でも回る。Node の標準だけで動き、部品は入れない
+- [tools/](tools/README.md) を変えるときは、隣のテストも直す。ひな形と道具が食い違わないかも、ここで確かめる
+- 文章は [textlint](https://github.com/textlint/textlint) で確かめる。技術文書の決まりの束（ja-technical-writing）と、AI が書いたような言い回しを見つける束（ai-writing）を使う。設定は [.textlintrc.json](.textlintrc.json) にある。1 文 100 字まで、読点は 1 文に 3 つまで、同じ助詞を 1 文で重ねない、など。直せない名前は設定の `allow` に足す。文末の句点を求める決まりだけは外す。設計書の `仕様: SCR-dishes` のような、文でない行も止めるため
 - Markdown の形は [markdownlint](https://github.com/DavidAnson/markdownlint-cli2) で確かめる。日本語の文書に合わないルール（1 行の長さ、HTML、表の列のそろえ方、見出しの段）は [.markdownlint-cli2.jsonc](.markdownlint-cli2.jsonc) で外し、理由も書いてある
 - 下書きでない PR は、ai-review の AI レビューが動く（[.github/workflows/ai-review.yml](.github/workflows/ai-review.yml)）。このリポジトリだけの観点は [.github/ai-review.md](.github/ai-review.md)、担当と OK の一覧は [.github/ai-review-rules.yml](.github/ai-review-rules.yml) にある
-- 2 つの道具は `npm ci --ignore-scripts` で入れ、`npm run lint:text` と `npm run lint:md` で回す。版は固定し（`.npmrc` の `save-exact`）、Dependabot が 7 日待ってから上げる（[DEP-01](rules/supply-chain.md#dep-01)〜[DEP-03](rules/supply-chain.md#dep-03)）。マージした決定記録は書き換えないので（[DOC-13](rules/docs.md#doc-13)）、[.textlintignore](.textlintignore) で外す
+- 道具は `npm ci --ignore-scripts` で入れ、`npm test`、`npm run lint:text`、`npm run lint:md` で回す。版は固定し（`.npmrc` の `save-exact`）、Dependabot が 7 日待ってから上げる（[DEP-01](rules/supply-chain.md#dep-01)〜[DEP-03](rules/supply-chain.md#dep-03)）。マージした決定記録は書き換えないので（[DOC-13](rules/docs.md#doc-13)）、[.textlintignore](.textlintignore) で外す
