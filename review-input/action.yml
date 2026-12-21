@@ -1,7 +1,6 @@
 # 仕様: README.md#ai-レビューへの渡し方
 # AI レビュー（silmo-yokohama/ai-review）のまとめ役に渡す、この版の決まりの全文を出す。
-# 呼び出し元のリポジトリの GitHub のトークンでは、この非公開のリポジトリを checkout できない。
-# action として使うと、GitHub がこのリポジトリの中身ごと取り込むので、決まりの文書を読める。
+# checkout せずに action として使うと、GitHub がこのリポジトリの中身ごと取り込むので、決まりの文書を読める。
 # ai-review は、この action をコミットの SHA で固定して呼ぶ。取り込めないときはジョブが止まり、レビューは出ない。
 name: dev-guideline review input
 description: AI レビューのまとめ役に渡す、この版の dev-guideline の決まりの全文を出す
