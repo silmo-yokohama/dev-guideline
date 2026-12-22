@@ -90,8 +90,12 @@
 | [QA-01](rules/quality.md#qa-01) | 必須 | AI レビュー | PR ごとに自動の検査を回す |
 | [QA-02](rules/quality.md#qa-02) | 標準 | AI レビュー | 少なくとも見るもの |
 | [QA-03](rules/quality.md#qa-03) | 標準 | AI レビュー | 検査の並びは 1 か所を正本にする |
+| [QA-14](rules/quality.md#qa-14) | 標準 | AI レビュー | コミットの前に軽い検査を回す |
+| [QA-15](rules/quality.md#qa-15) | 標準 | AI レビュー | コードの危ない書き方を自動で確かめる |
 | [QA-04](rules/quality.md#qa-04) | 標準 | AI レビュー | ロジックとデータの読み出しには単体テスト |
 | [QA-05](rules/quality.md#qa-05) | 標準 | AI レビュー | バグは先に再現するテストを書く |
+| [QA-12](rules/quality.md#qa-12) | 標準 | AI レビュー | 単体テストは対象の隣に置く |
+| [QA-13](rules/quality.md#qa-13) | 標準 | AI レビュー | 期待値は、先に書いてある決まりから取る |
 | [QA-06](rules/quality.md#qa-06) | 標準 | AI レビュー | 型はいちばんきびしく |
 | [QA-07](rules/quality.md#qa-07) | 必須 | AI レビュー | 検査の決まりを止めるときは理由を書く |
 | [QA-08](rules/quality.md#qa-08) | 標準 | AI レビュー | 同じ値や決まりを 2 か所に書かない |
@@ -106,17 +110,35 @@
 | [DOC-01](rules/docs.md#doc-01) | 必須 | 作業する AI | リポジトリの文書が正本 |
 | [DOC-02](rules/docs.md#doc-02) | 標準 | AI レビュー | 文書の置き場所 |
 | [DOC-03](rules/docs.md#doc-03) | 標準 | AI レビュー | AGENTS.md は道案内、CLAUDE.md は読み込むだけ |
-| [DOC-04](rules/docs.md#doc-04) | 標準 | AI レビュー | 仕様書には今の仕様だけを書く |
+| [DOC-21](rules/docs.md#doc-21) | 標準 | AI レビュー | README は入口だけにする |
+| [DOC-04](rules/docs.md#doc-04) | 標準 | AI レビュー | 仕様書と設計書には今の形だけを書く |
 | [DOC-05](rules/docs.md#doc-05) | 標準 | AI レビュー | 1 つのことは 1 か所に書く |
 | [DOC-06](rules/docs.md#doc-06) | 標準 | AI レビュー | 決めていないことは未決に置く |
-| [DOC-07](rules/docs.md#doc-07) | 必須 | AI レビュー | 仕様が変わるコードは、同じ PR で仕様書も直す |
-| [DOC-08](rules/docs.md#doc-08) | 標準 | AI レビュー | 仕様書とコードが互いを指す |
+| [DOC-07](rules/docs.md#doc-07) | 必須 | AI レビュー | 仕様や作りが変わるコードは、同じ PR で文書も直す |
+| [DOC-15](rules/docs.md#doc-15) | 標準 | AI レビュー | 仕様書と設計書を分ける |
+| [DOC-16](rules/docs.md#doc-16) | 標準 | AI レビュー | 書く文書をそろえる |
+| [DOC-17](rules/docs.md#doc-17) | 標準 | AI レビュー | 設計書の深さ |
+| [DOC-18](rules/docs.md#doc-18) | 標準 | AI レビュー | 文書の切り方 |
+| [DOC-19](rules/docs.md#doc-19) | 標準 | AI レビュー | 型の章立てを変えない |
+| [DOC-20](rules/docs.md#doc-20) | 標準 | AI レビュー | 仕様は条件と結果で書く |
+| [DOC-08](rules/docs.md#doc-08) | 標準 | AI レビュー | 設計書、コード、テストから仕様を指す |
 | [DOC-09](rules/docs.md#doc-09) | 標準 | AI レビュー | リンクの行き先を自動で確かめる |
+| [DOC-22](rules/docs.md#doc-22) | 標準 | AI レビュー | 節に変わらない ID を振る |
+| [DOC-23](rules/docs.md#doc-23) | 標準 | AI レビュー | 公開する文書の文章を確かめる |
 | [DOC-10](rules/docs.md#doc-10) | 標準 | AI レビュー | 決定記録を書く基準 |
 | [DOC-11](rules/docs.md#doc-11) | 必須 | AI レビュー | 決定記録を書くリポジトリ |
 | [DOC-12](rules/docs.md#doc-12) | 標準 | AI レビュー | 決定記録の置き方 |
 | [DOC-13](rules/docs.md#doc-13) | 必須 | AI レビュー | マージした決定記録は書き換えない |
 | [DOC-14](rules/docs.md#doc-14) | 標準 | AI レビュー | 決定記録の書き方 |
+
+## [NEXT Next.js の作り](rules/nextjs.md)
+
+| ID | 強さ | 確かめ方 | 題 |
+| --- | --- | --- | --- |
+| [NEXT-01](rules/nextjs.md#next-01) | 標準 | AI レビュー | アプリの言葉を知っているかで分ける |
+| [NEXT-02](rules/nextjs.md#next-02) | 標準 | AI レビュー | 使ってよい向きは 1 つ |
+| [NEXT-03](rules/nextjs.md#next-03) | 標準 | AI レビュー | 部品を分けるとき |
+| [NEXT-04](rules/nextjs.md#next-04) | 標準 | AI レビュー | ファイルとフォルダの名前 |
 
 ## [COST お金](rules/cost.md)
 

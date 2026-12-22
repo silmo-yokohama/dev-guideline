@@ -6,7 +6,7 @@
 
 ## 確かめたこと
 
-- [ ] `node scripts/check.mjs` が通る
+- [ ] `npm run check` が通る
 - [ ] ルールを足す、変えるときは、CHANGELOG.md と、要れば mappings/ を直した
 
 ## AI の使い方

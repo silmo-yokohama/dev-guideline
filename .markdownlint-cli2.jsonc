@@ -13,6 +13,7 @@
   "ignores": [
     "node_modules/**",
     // PR の本文のひな形。本文は 2 段目の見出しから始める
-    ".github/pull_request_template.md"
+    ".github/pull_request_template.md",
+    "templates/project/.github/pull_request_template.md"
   ]
 }

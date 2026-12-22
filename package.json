@@ -1,16 +1,44 @@
 {
   "name": "dev-guideline",
+  "version": "1.0.0",
   "private": true,
-  "description": "開発の共通の決まりの文書を確かめる道具だけを入れる。決まりそのものは rules/ にある",
+  "description": "開発の共通の決まり（rules/）と、各リポジトリが文書を確かめるときに入れて使う道具（tools/）",
+  "type": "module",
+  "bin": {
+    "check-docs": "tools/check-docs.mjs",
+    "lint-text": "tools/lint-text.mjs"
+  },
+  "exports": {
+    "./eslint-next": "./tools/eslint-next.mjs"
+  },
   "scripts": {
-    "check": "node scripts/check.mjs",
+    "check:rules": "node scripts/check.mjs",
+    "test": "node --test \"scripts/**/*.test.mjs\" \"tools/**/*.test.mjs\"",
     "lint:text": "textlint \"**/*.md\"",
-    "lint:md": "markdownlint-cli2 \"**/*.md\""
+    "lint:md": "markdownlint-cli2 \"**/*.md\"",
+    "check": "npm run check:rules && npm test && npm run lint:text && npm run lint:md"
   },
   "devDependencies": {
+    "eslint": "10.17.0",
     "markdownlint-cli2": "0.24.2",
     "textlint": "16.1.4",
     "textlint-rule-preset-ai-writing": "1.1.0",
     "textlint-rule-preset-ja-technical-writing": "12.1.0"
+  },
+  "peerDependencies": {
+    "textlint": "16.1.4",
+    "textlint-rule-preset-ai-writing": "1.1.0",
+    "textlint-rule-preset-ja-technical-writing": "12.1.0"
+  },
+  "peerDependenciesMeta": {
+    "textlint": {
+      "optional": true
+    },
+    "textlint-rule-preset-ai-writing": {
+      "optional": true
+    },
+    "textlint-rule-preset-ja-technical-writing": {
+      "optional": true
+    }
   }
 }

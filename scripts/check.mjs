@@ -1,10 +1,12 @@
 // 仕様: README.md#このリポジトリを変えるとき
-// 決まりの文書を確かめ、INDEX.md を作る。Node の標準だけで動く。
+// 決まりの文書を確かめ、INDEX.md を作る。外の部品は使わない。
 //   node scripts/check.mjs          確かめる（食い違いがあれば 1 で終わる）
 //   node scripts/check.mjs --write  INDEX.md を作り直してから確かめる
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from "node:fs";
-import { join, dirname, relative, resolve } from "node:path";
+import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { linkErrors, stripFences } from "../tools/lib/markdown.mjs";
+import { checkReviewInput } from "./review-input.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -19,22 +21,11 @@ const RULE_FILES = [
   ["rules/supply-chain.md", "DEP"],
   ["rules/quality.md", "QA"],
   ["rules/docs.md", "DOC"],
+  ["rules/nextjs.md", "NEXT"],
   ["rules/cost.md", "COST"],
 ];
 const STRENGTHS = ["必須", "標準", "推奨"];
 const CHECKERS = ["AI レビュー", "作業する AI"];
-
-/** コードの囲み（```）の中の行を空にして返す。囲みの中の書き方を、ルールやリンクと読み違えないため */
-function stripFences(text) {
-  let inFence = false;
-  return text.split("\n").map((line) => {
-    if (/^\s*```/.test(line)) {
-      inFence = !inFence;
-      return "";
-    }
-    return inFence ? "" : line;
-  });
-}
 
 /** 1 つの文書からルールを読み出す */
 function readRules(file, prefix) {
@@ -97,66 +88,18 @@ function buildIndex(all) {
   return out.join("\n").replace(/\n+$/, "");
 }
 
-/** GitHub が見出しから作る目印に近いものを作る */
-function slug(text) {
-  return text
-    .replace(/`/g, "")
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .trim()
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
-    .replace(/\s/g, "-");
-}
-
-/** 文書の中の目印を集める */
-function anchorsOf(path) {
-  const anchors = new Set();
-  const seen = new Map();
-  for (const line of stripFences(readFileSync(path, "utf8"))) {
-    for (const m of line.matchAll(/<a id="([^"]+)"><\/a>/g)) anchors.add(m[1]);
-    const h = line.match(/^#{1,6} (.+)$/);
-    if (h) {
-      const base = slug(h[1]);
-      const n = seen.get(base) ?? 0;
-      anchors.add(n === 0 ? base : `${base}-${n}`);
-      seen.set(base, n + 1);
-    }
-  }
-  return anchors;
-}
+/** ひな形。リンクは写した先のもので決まるので、tools/templates.test.mjs が各リポジトリと同じ検査で確かめる */
+const TEMPLATE = join(root, "templates/project");
 
 /** リポジトリの中の Markdown を集める */
 function markdownFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
     if (name === ".git" || name === "node_modules") return [];
     const p = join(dir, name);
+    if (p === TEMPLATE) return [];
     if (statSync(p).isDirectory()) return markdownFiles(p);
     return name.endsWith(".md") ? [p] : [];
   });
-}
-
-/** 相対のリンクの行き先と目印が実在するかを確かめる */
-function checkLinks() {
-  for (const path of markdownFiles(root)) {
-    const lines = stripFences(readFileSync(path, "utf8"));
-    lines.forEach((line, i) => {
-      const plain = line.replace(/`[^`]*`/g, "");
-      for (const m of plain.matchAll(/\]\(([^)\s]+)\)/g)) {
-        const target = m[1];
-        if (/^[a-z]+:/i.test(target)) continue;
-        const [file, anchor] = target.split("#");
-        const dest = file === "" ? path : resolve(dirname(path), decodeURIComponent(file));
-        const where = `${relative(root, path)}:${i + 1}`;
-        if (!existsSync(dest)) {
-          errors.push(`${where}: リンク先 ${target} がない`);
-          continue;
-        }
-        if (anchor !== undefined && statSync(dest).isFile() && !anchorsOf(dest).has(decodeURIComponent(anchor))) {
-          errors.push(`${where}: リンク先 ${target} に目印 #${anchor} がない`);
-        }
-      }
-    });
-  }
 }
 
 const all = RULE_FILES.flatMap(([file, prefix]) => readRules(file, prefix));
@@ -170,10 +113,13 @@ if (process.argv.includes("--write")) writeFileSync(indexPath, index);
 if (!existsSync(indexPath) || readFileSync(indexPath, "utf8") !== index) {
   errors.push("INDEX.md がルールと食い違う。node scripts/check.mjs --write で作り直す");
 }
-checkLinks();
+errors.push(...linkErrors(root, markdownFiles(root)));
+
+const input = checkReviewInput(root, ["README.md", "INDEX.md", ...RULE_FILES.map(([file]) => file)]);
+errors.push(...input.errors);
 
 if (errors.length > 0) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log(`ルール ${all.length} 件、問題なし`);
+console.log(`ルール ${all.length} 件、AI レビューに渡す全文は約 ${input.bytes} バイト、問題なし`);

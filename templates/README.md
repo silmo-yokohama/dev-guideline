@@ -1,0 +1,83 @@
+# 新しいプロジェクトのひな形
+
+新しい開発リポジトリを始めるときに写すもの。共通の決まりは写さずに `v1` で指し、ひな形には、そのリポジトリだけの部分を書く。
+
+## 始め方
+
+始める前に、AI レビューが読む dev-guideline の版（ai-review の [review.yml](https://github.com/silmo-yokohama/ai-review/blob/v1/.github/workflows/review.yml)）を見る。v1.0.10 か、それより新しければよい。前の版だと、ID で指す形を間違いと見なす。
+
+1. アプリを作る（Next.js なら `create-next-app`）。`.nvmrc` に Node.js の版を書く
+2. [project/](project/) の中身を、`.` で始まるファイルも含めて上書きで写す
+3. 要らない文書を消す。どれを書くかは [DOC-16](../rules/docs.md#doc-16) の表にある
+4. `{…}` を書き換え、`<!-- -->` の案内を消す。`overview.md` の目的から書き始める
+5. [検査の道具](#検査の道具) を入れ、[公開と非公開の違い](#公開と非公開の違い) に合わせて消す
+6. `.githooks/pre-commit` に実行の権限があるかを確かめ、`git config core.hooksPath .githooks` を打つ
+7. AI レビューを足す。ai-review の [新しいリポジトリを足すとき](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#新しいリポジトリを足すとき) のとおりにするが、文書の型はそこからは写さない。型はここが正本
+8. `npm run format` で形をそろえ、`npm run check` が通ることを確かめる。テストが 1 つもないと `vitest` は失敗で終わるので、先に 1 つ書く
+
+書き換え忘れは、次の 2 つで探す。
+
+```bash
+rg -n --hidden -g '!.git' -g '!node_modules' '\{[^}$]*[ぁ-んァ-ヶ一-龠…][^}]*\}|`\{' -g '*.md' .
+rg -n --hidden -g '!.git' -g '!node_modules' -g '*.md' '<!--' .
+```
+
+### 公開と非公開の違い
+
+| ファイル | 公開 | 非公開 |
+| --- | --- | --- |
+| `eslint.config.mjs` | `eslint-plugin-security` の行と「危ない書き方」を消す | そのまま |
+| `.githooks/pre-commit` | そのまま | `lint-text` の行を消す |
+| `.github/workflows/ci.yml` | そのまま | 「文章」の段と `fetch-depth` を消す |
+| `.github/dependabot.yml` | そのまま | textlint の `ignore` を消す |
+| `docs/development/quality.md` | 検査の表で CodeQL を残す | 検査の表の「文章」を消す |
+| GitHub の Settings | CodeQL の既定の設定を有効にする（[QA-15](../rules/quality.md#qa-15)） | なし |
+
+## 写すもの
+
+| 場所 | 中身 |
+| --- | --- |
+| [README.md](project/README.md) | 人の入口 |
+| [AGENTS.md](project/AGENTS.md)、[CLAUDE.md](project/CLAUDE.md) | AI の入口。道案内の表は、使う行だけを残す |
+| [docs/](project/docs/README.md) | 文書の地図、仕様書、設計書、予定、運用、進め方と品質、決定記録の型 |
+| `.claude/settings.json` | 秘密のファイルを AI に読ませない設定（[AGT-01](../rules/agent.md#agt-01)） |
+| `.githooks/pre-commit` | コミットの前の検査 |
+| `.github/workflows/ci.yml` | CI の検査 |
+| `.github/dependabot.yml`、`.npmrc` | 部品の更新と取り込みの守り |
+| [.github/pull_request_template.md](project/.github/pull_request_template.md) | PR の型 |
+| `eslint.config.mjs` | Next.js の ESLint の設定。Next.js を使わないなら書き換える |
+
+## 検査の道具
+
+文書を確かめる道具は、このリポジトリを部品として入れて使う。使い方は [tools/README.md](../tools/README.md) にある。書式とテストの道具も一緒に入れる。
+
+```bash
+# 入れる版の SHA を調べる。2 行目が ahead か identical なら、その SHA は main にある
+gh api "repos/silmo-yokohama/dev-guideline/commits/{版。例: v1.0.10}" --jq .sha
+gh api "repos/silmo-yokohama/dev-guideline/compare/{SHA}...main" --jq .status
+npm install --save-dev --save-exact "github:silmo-yokohama/dev-guideline#{SHA}" prettier vitest
+```
+
+SHA で指すわけと、版を上げるときに確かめることは [DEP-01](../rules/supply-chain.md#dep-01) にある。
+
+公開のリポジトリは、文章の検査の部品も足す。版は、このリポジトリの [package.json](../package.json) の `peerDependencies` に合わせる。
+
+```bash
+npm install --save-dev --save-exact textlint@{版} textlint-rule-preset-ai-writing@{版} textlint-rule-preset-ja-technical-writing@{版}
+```
+
+非公開のリポジトリは、`eslint-plugin-security` も足す。
+
+`package.json` の `scripts` は次の形にする。検査の並びは `check` が正本（[QA-03](../rules/quality.md#qa-03)）。
+
+```json
+{
+  "lint": "eslint --max-warnings 0",
+  "typecheck": "next typegen && tsc --noEmit",
+  "format": "prettier --write .",
+  "format:check": "prettier --check .",
+  "test": "vitest run",
+  "check:docs": "check-docs",
+  "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:docs && npm run build"
+}
+```

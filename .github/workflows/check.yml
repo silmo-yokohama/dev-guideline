@@ -1,5 +1,5 @@
 # 仕様: README.md#このリポジトリを変えるとき
-# ID の重複と形、強さの値、INDEX.md との食い違い、切れたリンクと、日本語の文章と Markdown の形を PR ごとに確かめる
+# package.json の check（検査の並びの正本）を、PR ごとに回す
 name: check
 
 on:
@@ -20,10 +20,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node scripts/check.mjs
-      # 文書を確かめる道具。インストールスクリプトは動かさない（DEP-03、.npmrc にも書いてある）
+      # 文書と tools/ を確かめる道具。インストールスクリプトは動かさない（DEP-03、.npmrc にも書いてある）
       - run: npm ci --ignore-scripts
-      # 日本語の文章（.textlintrc.json）
-      - run: npx --no-install textlint "**/*.md"
-      # Markdown の形（.markdownlint-cli2.jsonc）
-      - run: npx --no-install markdownlint-cli2 "**/*.md"
+      # 検査の並びは package.json の check が正本。ここに 1 つずつ書き写さない（QA-03）
+      - run: npm run check

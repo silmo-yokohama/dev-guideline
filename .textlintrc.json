@@ -5,6 +5,7 @@
         "max": 100,
         "skipPatterns": ["/`[^`]+`/g"]
       },
+      "ja-no-mixed-period": false,
       "max-kanji-continuous-len": { "allow": ["個人情報保護委員会", "駆動開発実践"] }
     },
     "preset-ai-writing": true
