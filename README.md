@@ -4,6 +4,13 @@ SilMo さんの開発リポジトリが共通で守る決まりの正本。各�
 
 infra（silmo-yokohama/infra）は性質が違うので、この決まりを使わず、自分のリポジトリに個別の決まりを持つ。
 
+## 外から読む方へ
+
+このリポジトリの決まりは、SilMo さんが個人で持つ開発リポジトリのためのもの。ほかのプロジェクトでの使い方は考えていない。
+
+- 公開しているのは、公開のリポジトリからも AI レビューを呼べるようにするため（[決定記録 0005](docs/decisions/development-rules/0005-make-public.md)）
+- 外からの PR と issue には対応しない。外からの PR で動く AI レビューは、AWS へのログインで止まる（[ai-review のトークンと AWS の役割](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#トークンと-aws-の役割)）
+
 ## 文書の一覧
 
 決まりは分野ごとの文書に分け、1 件ずつに変わらない ID を振る。全部の一覧は [INDEX.md](INDEX.md) にある。
@@ -99,7 +106,7 @@ overrides:
 
 ## 読み方
 
-このリポジトリは非公開なので、作業する AI は GitHub に入れる道具で読む。
+作業する AI は、版を指して `gh api` で読む。このリポジトリは公開しているので、ブラウザの `blob/v1/…` でも読める。
 
 ```bash
 gh api "repos/silmo-yokohama/dev-guideline/contents/rules/agent.md?ref=v1" -H "Accept: application/vnd.github.raw"
@@ -122,7 +129,7 @@ gh api "repos/silmo-yokohama/dev-guideline/contents/rules/agent.md?ref=v1" -H "A
 
 AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](review-input/action.yml) をコミットの SHA で固定して呼び、この版の README.md、INDEX.md、`rules/` の全文を受け取る。全文はファイルに置いてまとめ役が読み、手順には INDEX.md と `rules/approval.md` だけを入れる（[ai-review の動き方](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#動き方)）。
 
-- 呼び出し元のリポジトリの GitHub のトークンでは、このリポジトリを読めない。action として呼ぶと、GitHub がこのリポジトリの中身ごと取り込むので読める。そのため、このリポジトリの Settings の Actions で、SilMo さんのアカウントのリポジトリから action を使えるようにしておく
+- ai-review は、このリポジトリを checkout せず、action として呼ぶ。GitHub が action をこのリポジトリの中身ごと取り込むので、決まりの文書を読める。このリポジトリは公開しているので、呼ぶ側の公開・非公開によらず、Actions の Access の設定なしで呼べる
 - 取り込めないとき、文書が 1 つでも欠けているときは、ジョブが止まってレビューが出ない。最新のコミットへの AI レビューがないとマージの条件（[FLOW-11](rules/workflow.md#flow-11)）がそろわないので、決まりを読めないまま OK が要らないと見なしてマージすることはない
 - 渡す文書を変えるときは、action の `files` の並びを直す
 - ai-review は、次の形に頼っている。変えるときは ai-review も合わせる
