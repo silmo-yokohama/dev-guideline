@@ -58,3 +58,9 @@ test("各リポジトリに求める textlint の版が、ここで使う版と�
 test("コミットの前の検査に、実行の権限がある", () => {
   assert.ok(statSync(join(source, ".githooks/pre-commit")).mode & 0o100);
 });
+
+test("部品として入れたときに動くスクリプトを、package.json に置いていない（DEP-01）", () => {
+  const { scripts } = JSON.parse(readFileSync(fileURLToPath(new URL("../package.json", import.meta.url)), "utf8"));
+  const onInstall = ["preinstall", "install", "postinstall", "preprepare", "prepare", "postprepare", "prepack", "build"];
+  assert.deepEqual(Object.keys(scripts).filter((name) => onInstall.includes(name)), []);
+});

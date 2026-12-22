@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from "
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { linkErrors, stripFences } from "../tools/lib/markdown.mjs";
+import { checkReviewInput } from "./review-input.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const errors = [];
@@ -87,11 +88,15 @@ function buildIndex(all) {
   return out.join("\n").replace(/\n+$/, "");
 }
 
+/** ひな形。リンクは写した先のもので決まるので、tools/templates.test.mjs が各リポジトリと同じ検査で確かめる */
+const TEMPLATE = join(root, "templates/project");
+
 /** リポジトリの中の Markdown を集める */
 function markdownFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
     if (name === ".git" || name === "node_modules") return [];
     const p = join(dir, name);
+    if (p === TEMPLATE) return [];
     if (statSync(p).isDirectory()) return markdownFiles(p);
     return name.endsWith(".md") ? [p] : [];
   });
@@ -108,22 +113,13 @@ if (process.argv.includes("--write")) writeFileSync(indexPath, index);
 if (!existsSync(indexPath) || readFileSync(indexPath, "utf8") !== index) {
   errors.push("INDEX.md がルールと食い違う。node scripts/check.mjs --write で作り直す");
 }
-// ひな形が指す AI レビューのファイルは、写したあとに ai-review から足す（templates/README.md）
-errors.push(...linkErrors(root, markdownFiles(root)).filter((e) => !/^templates\/project\/.*リンク先 (\.\.\/)*\.github\/ai-review(-rules\.yml|\.md) がない$/.test(e)));
+errors.push(...linkErrors(root, markdownFiles(root)));
 
-// AI レビューに渡す文書の並び（review-input/action.yml）に、決まりの文書がそろっているか。
-// 欠けると、INDEX.md と合わずに各リポジトリのレビューが止まる
-const passed = readFileSync(join(root, "review-input/action.yml"), "utf8").match(/^\s*files="([^"]*)"$/m)?.[1].split(" ") ?? [];
-for (const file of ["README.md", "INDEX.md", ...RULE_FILES.map(([f]) => f)]) {
-  if (!passed.includes(file)) errors.push(`review-input/action.yml の files に ${file} がない`);
-}
-// ai-review の上限（scripts/guideline.mjs の MAX_GUIDELINE_BYTES）。見出しと区切りの分を、1 文書 100 バイトとして足す
-const MAX_BYTES = 110000;
-const bytes = passed.reduce((sum, file) => sum + statSync(join(root, file)).size + 100, 0);
-if (bytes > MAX_BYTES) errors.push(`AI レビューに渡す全文が約 ${bytes} バイトで、上限の ${MAX_BYTES} バイトを超える`);
+const input = checkReviewInput(root, ["README.md", "INDEX.md", ...RULE_FILES.map(([file]) => file)]);
+errors.push(...input.errors);
 
 if (errors.length > 0) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
-console.log(`ルール ${all.length} 件、AI レビューに渡す全文は約 ${bytes} バイト、問題なし`);
+console.log(`ルール ${all.length} 件、AI レビューに渡す全文は約 ${input.bytes} バイト、問題なし`);

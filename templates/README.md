@@ -52,8 +52,13 @@ rg -n --hidden -g '!.git' -g '!node_modules' -g '*.md' '<!--' .
 文書を確かめる道具は、このリポジトリを部品として入れて使う。使い方は [tools/README.md](../tools/README.md) にある。書式とテストの道具も一緒に入れる。
 
 ```bash
-npm install --save-dev --save-exact github:silmo-yokohama/dev-guideline#{版のタグ。例: v1.0.10} prettier vitest
+# 入れる版の SHA を調べる。2 行目が ahead か identical なら、その SHA は main にある
+gh api "repos/silmo-yokohama/dev-guideline/commits/{版。例: v1.0.10}" --jq .sha
+gh api "repos/silmo-yokohama/dev-guideline/compare/{SHA}...main" --jq .status
+npm install --save-dev --save-exact "github:silmo-yokohama/dev-guideline#{SHA}" prettier vitest
 ```
+
+SHA で指すわけと、版を上げるときに確かめることは [DEP-01](../rules/supply-chain.md#dep-01) にある。
 
 公開のリポジトリは、文章の検査の部品も足す。版は、このリポジトリの [package.json](../package.json) の `peerDependencies` に合わせる。
 

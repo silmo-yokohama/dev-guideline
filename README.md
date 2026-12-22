@@ -139,7 +139,7 @@ AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](rev
   - INDEX.md の分野の見出しの形: `## [分野](rules/文書.md)`（同じ）
   - `rules/approval.md` の「OK が要る変更」の節: ai-review の手順が、OK が要る項目としてこの節を指す
   - ルールの見出しの形: `### ID 題` と、その前の目印（このリポジトリの `scripts/check.mjs` も頼っている）
-  - 全文の大きさ: 110,000 バイトまで。超えるとレビューが止まるので、型や使い方は `rules/` の外に置く
+  - 全文の大きさ: 上限は ai-review の `scripts/guideline.mjs` が決め、このリポジトリの [scripts/review-input.mjs](scripts/review-input.mjs) が写しを持って確かめる。超えるとレビューが止まるので、型や使い方は `rules/` の外に置く
 
 ## このリポジトリを変えるとき
 
@@ -150,4 +150,4 @@ AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](rev
 - 文章は [textlint](https://github.com/textlint/textlint) で確かめる。技術文書の決まりの束（ja-technical-writing）と、AI が書いたような言い回しを見つける束（ai-writing）を使う。設定は [.textlintrc.json](.textlintrc.json) にある。1 文 100 字まで、読点は 1 文に 3 つまで、同じ助詞を 1 文で重ねない、など。直せない名前は設定の `allow` に足す。文末の句点を求める決まりだけは外す。設計書の `仕様: SCR-dishes` のような、文でない行も止めるため
 - Markdown の形は [markdownlint](https://github.com/DavidAnson/markdownlint-cli2) で確かめる。日本語の文書に合わないルール（1 行の長さ、HTML、表の列のそろえ方、見出しの段）は [.markdownlint-cli2.jsonc](.markdownlint-cli2.jsonc) で外し、理由も書いてある
 - 下書きでない PR は、ai-review の AI レビューが動く（[.github/workflows/ai-review.yml](.github/workflows/ai-review.yml)）。このリポジトリだけの観点は [.github/ai-review.md](.github/ai-review.md)、担当と OK の一覧は [.github/ai-review-rules.yml](.github/ai-review-rules.yml) にある
-- 道具は `npm ci --ignore-scripts` で入れ、`npm test`、`npm run lint:text`、`npm run lint:md` で回す。版は固定し（`.npmrc` の `save-exact`）、Dependabot が 7 日待ってから上げる（[DEP-01](rules/supply-chain.md#dep-01)〜[DEP-03](rules/supply-chain.md#dep-03)）。マージした決定記録は書き換えないので（[DOC-13](rules/docs.md#doc-13)）、[.textlintignore](.textlintignore) で外す
+- 道具は `npm ci --ignore-scripts` で入れ、全部の検査を `npm run check` で回す。並びは `package.json` の `check` が正本で、CI も同じものを呼ぶ（[QA-03](rules/quality.md#qa-03)）。版は固定し（`.npmrc` の `save-exact`）、Dependabot が 7 日待ってから上げる（[DEP-01](rules/supply-chain.md#dep-01)〜[DEP-03](rules/supply-chain.md#dep-03)）。マージした決定記録は書き換えないので（[DOC-13](rules/docs.md#doc-13)）、[.textlintignore](.textlintignore) で外す

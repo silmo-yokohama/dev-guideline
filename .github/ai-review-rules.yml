@@ -6,7 +6,7 @@ approval:
   - item: APV-08 共通の決まりのリポジトリ
     paths: ["**"]
 reviewers:
-  security: [.github/, review-input/, rules/approval.md, rules/secrets.md, rules/supply-chain.md, rules/agent.md, rules/workflow.md, rules/roles.md, rules/quality.md, tools/, templates/project/.github/, templates/project/.npmrc, templates/project/.githooks/, package.json, package-lock.json, .npmrc]
+  security: [.github/, review-input/, rules/approval.md, rules/secrets.md, rules/supply-chain.md, rules/agent.md, rules/workflow.md, rules/roles.md, rules/quality.md, tools/, templates/project/.github/, templates/project/.npmrc, templates/project/.githooks/, templates/project/.claude/, templates/project/eslint.config.mjs, package.json, package-lock.json, .npmrc]
   performance: []
   test: [scripts/, tools/]
   refactoring: [.github/, review-input/, scripts/, tools/]

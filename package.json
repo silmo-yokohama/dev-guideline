@@ -12,10 +12,11 @@
     "./eslint-next": "./tools/eslint-next.mjs"
   },
   "scripts": {
-    "check": "node scripts/check.mjs",
-    "test": "node --test \"tools/**/*.test.mjs\"",
+    "check:rules": "node scripts/check.mjs",
+    "test": "node --test \"scripts/**/*.test.mjs\" \"tools/**/*.test.mjs\"",
     "lint:text": "textlint \"**/*.md\"",
-    "lint:md": "markdownlint-cli2 \"**/*.md\""
+    "lint:md": "markdownlint-cli2 \"**/*.md\"",
+    "check": "npm run check:rules && npm test && npm run lint:text && npm run lint:md"
   },
   "devDependencies": {
     "eslint": "10.17.0",

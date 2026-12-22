@@ -1,10 +1,12 @@
 // 仕様: rules/docs.md#doc-22
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { checkDocs } from "./check-docs.mjs";
+import { fileURLToPath } from "node:url";
+import { checkDocs, hookErrors, repoFiles } from "./check-docs.mjs";
 
 /** 問題のないリポジトリ。各テストは、ここから 1 か所だけを変える */
 const GOOD = {
@@ -98,3 +100,68 @@ test("15,000 字ちょうどは知らせず、超えたら知らせる", () => {
   assert.equal(long(15000).length, 0);
   assert.equal(long(15001).length, 1);
 });
+
+/** 一時の Git のリポジトリを作り、files を置いて、fn に渡す */
+function withRepo(files, fn) {
+  const root = realpathSync(mkdtempSync(join(tmpdir(), "check-docs-git-")));
+  const git = (...args) => execFileSync("git", args, { cwd: root });
+  try {
+    git("init", "-q");
+    for (const [file, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(root, file)), { recursive: true });
+      writeFileSync(join(root, file), text);
+    }
+    return fn(root, git);
+  } finally {
+    rmSync(root, { recursive: true });
+  }
+}
+
+/** 道具をコマンドとして動かす */
+const command = (root) => spawnSync(process.execPath, [fileURLToPath(new URL("check-docs.mjs", import.meta.url))], { cwd: root, encoding: "utf8" });
+
+test("見るのは Git に足したファイルだけで、足していないものと、消したものは見ない", () => {
+  withRepo({ "a.md": "", "draft.md": "", "gone.md": "" }, (root, git) => {
+    git("add", "a.md", "gone.md");
+    rmSync(join(root, "gone.md"));
+    assert.deepEqual(repoFiles(root), ["a.md"]);
+  });
+});
+
+test("コマンド: 問題がなければ 0 で終わる。足していない書きかけの仕様書では止めない", () => {
+  withRepo({ ...GOOD, "docs/specs/draft.md": "## 未定\n" }, (root, git) => {
+    git("add", ...Object.keys(GOOD));
+    const { status, stderr } = command(root);
+    assert.equal(stderr, "");
+    assert.equal(status, 0);
+  });
+});
+
+test("コマンド: 足し忘れた文書を指していれば、1 で終わる", () => {
+  withRepo({ "a.md": "[b](b.md) [c](docs/)\n", "b.md": "", "docs/c.md": "" }, (root, git) => {
+    git("add", "a.md", "docs/c.md");
+    const { status, stderr } = command(root);
+    assert.equal(stderr, "a.md:1: リンク先 b.md がない\n");
+    assert.equal(status, 1);
+  });
+});
+
+test("コマンド: コミットの前の検査に実行の権限がなければ、1 で終わる", () => {
+  withRepo({ ".githooks/pre-commit": "#!/bin/sh\n" }, (root, git) => {
+    git("add", ".githooks/pre-commit");
+    const { status, stderr } = command(root);
+    assert.match(stderr, /実行の権限がない/);
+    assert.equal(status, 1);
+  });
+});
+
+const staged = (mode) => `${mode} e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\t.githooks/pre-commit\n`;
+
+for (const [title, stage, count] of [
+  ["実行の権限があれば止めない", staged("100755"), 0],
+  ["実行の権限がなければ止める", staged("100644"), 1],
+  ["シンボリックリンクなら止める", staged("120000"), 1],
+  ["ファイルを置いていなければ止めない", "", 0],
+]) {
+  test(`コミットの前の検査: ${title}`, () => assert.equal(hookErrors(stage).length, count));
+}

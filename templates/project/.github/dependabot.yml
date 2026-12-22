@@ -12,7 +12,7 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
-    # 文章の検査の部品は、dev-guideline が決めた版に合わせる。dev-guideline のタグを上げる PR で一緒に上げる。非公開なら消す
+    # 文章の検査の部品は、dev-guideline が決めた版に合わせる。dev-guideline の版（SHA）を上げる PR で一緒に上げる。非公開なら消す
     ignore:
       - dependency-name: "textlint*"
 

@@ -68,11 +68,12 @@ const DEFINITION = /^ {0,3}\[(?!\^)[^\]]+\]:\s*(\S+)/;
  * @param {string} base 道筋の起点になるフォルダ
  * @param {string} target リンクの先（`場所#目印`）
  * @param {string} self `#目印` だけのときに見る文書
+ * @param {(path: string) => boolean} exists 絶対の道筋を受け取り、あるものと見るかを返す
  */
-export function targetError(base, target, self) {
+export function targetError(base, target, self, exists = existsSync) {
   const [file, anchor] = target.split("#").map(decode);
   const dest = file === "" ? self : resolve(base, file);
-  if (!existsSync(dest)) return `${target} がない`;
+  if (!exists(dest)) return `${target} がない`;
   // 目印を見るのは Markdown だけ。コードの行（page.tsx#L10）は見ない
   if (anchor !== undefined && dest.endsWith(".md") && !anchorsOf(readFileSync(dest, "utf8")).has(anchor)) {
     return `${target} に目印 #${anchor} がない`;
@@ -84,9 +85,10 @@ export function targetError(base, target, self) {
  * 文書の中の相対のリンクを確かめる
  * @param {string} root リポジトリの根
  * @param {string[]} paths Markdown のファイル（絶対の道筋）
+ * @param {(path: string) => boolean} exists targetError と同じ
  * @returns {string[]} 見つかった問題
  */
-export function linkErrors(root, paths) {
+export function linkErrors(root, paths, exists = existsSync) {
   const errors = [];
   for (const path of paths) {
     stripFences(readFileSync(path, "utf8")).forEach((line, i) => {
@@ -95,7 +97,7 @@ export function linkErrors(root, paths) {
       for (const target of definition ? [definition[1]] : [...plain.matchAll(INLINE)].map((m) => m[1])) {
         if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
         // / で始まるものは、GitHub と同じくリポジトリの根から見る
-        const error = target.startsWith("/") ? targetError(root, `.${target}`, path) : targetError(dirname(path), target, path);
+        const error = target.startsWith("/") ? targetError(root, `.${target}`, path, exists) : targetError(dirname(path), target, path, exists);
         if (error) errors.push(`${relative(root, path)}:${i + 1}: リンク先 ${error}`);
       }
     });

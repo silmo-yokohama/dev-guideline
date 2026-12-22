@@ -4,7 +4,7 @@
 //   npx --no-install check-docs   今いるリポジトリを確かめる（問題があれば 1 で終わる）
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { linkErrors, stripFences, targetError } from "./lib/markdown.mjs";
 
@@ -28,7 +28,7 @@ const DOC_REF = /^(仕様|設計|実装)\s*([:：])\s*(.*?)\s*$/;
 const LONG = 15000;
 
 /** 1 行の「仕様:」「設計:」を確かめる。ID への参照は refs に足す */
-function readRef(root, at, kind, colon, value, refs, errors) {
+function readRef(root, exists, at, kind, colon, value, refs, errors) {
   if (colon !== ":") errors.push(`${at}: 「${kind}:」のコロンは半角で書く`);
   if (kind === "仕様" && value === "全体") return;
   // 開発や運用の決まりは、ID ではなく場所で指す（DOC-08）
@@ -36,7 +36,7 @@ function readRef(root, at, kind, colon, value, refs, errors) {
   if (kind === "仕様" && /\.md(#|$)/.test(value)) {
     if (/^docs\/(specs|design)\//.test(value)) errors.push(`${at}: 仕様書と設計書は、場所ではなく ID で指す「${value}」`);
     else {
-      const error = targetError(root, value, "");
+      const error = targetError(root, value, "", exists);
       if (error) errors.push(`${at}: 指す先 ${error}`);
     }
     return;
@@ -46,6 +46,15 @@ function readRef(root, at, kind, colon, value, refs, errors) {
     if (form.test(id)) refs.push({ id, at });
     else errors.push(`${at}: 「${kind}:」の書き方が違う「${id}」`);
   }
+}
+
+/** 渡されたファイルと、その親のフォルダだけを、あるものと見る。手元にあるだけのファイルを指すリンクは、CI で切れるため */
+function knownPaths(root, files) {
+  const known = new Set([root]);
+  for (const file of files) {
+    for (let path = join(root, file); !known.has(path); path = dirname(path)) known.add(path);
+  }
+  return (path) => known.has(path);
 }
 
 /**
@@ -61,6 +70,7 @@ export function checkDocs(root, files) {
   // アプリ全体にかかる節（OVW と「仕様: 全体」）。どこからも指されないのがふつうなので、知らせない
   const wide = new Set();
   const refs = [];
+  const exists = knownPaths(root, files);
   // archive は当時の記録なので見ない。決定記録は、リンクだけを見る
   const live = files.filter((f) => !f.startsWith("docs/archive/"));
 
@@ -69,7 +79,7 @@ export function checkDocs(root, files) {
     if (CODE.test(file)) {
       text().split("\n").forEach((line, i) => {
         const m = line.match(CODE_REF);
-        if (m) readRef(root, `${file}:${i + 1}`, m[1], m[2], m[3], refs, errors);
+        if (m) readRef(root, exists, `${file}:${i + 1}`, m[1], m[2], m[3], refs, errors);
       });
       continue;
     }
@@ -113,7 +123,7 @@ export function checkDocs(root, files) {
       }
       if (open && m[3] === "全体") wide.add(open.id);
       open = null;
-      readRef(root, at, m[1], m[2], m[3], refs, errors);
+      readRef(root, exists, at, m[1], m[2], m[3], refs, errors);
     });
     close();
   }
@@ -123,28 +133,30 @@ export function checkDocs(root, files) {
   const unused = [...sections.keys()].filter((id) => !used.has(id) && !wide.has(id));
   if (unused.length > 0) notes.push(`どこからも指されていない節: ${unused.join("、")}`);
 
-  errors.push(...linkErrors(root, live.filter((f) => f.endsWith(".md")).map((f) => join(root, f))));
+  errors.push(...linkErrors(root, live.filter((f) => f.endsWith(".md")).map((f) => join(root, f)), exists));
   return { errors, notes, sections: sections.size, refs: refs.length };
 }
 
-/** Git が知っているファイルと、まだ足していないファイル。.gitignore にあるものは入らない */
-function repoFiles(root) {
-  return execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: root, encoding: "utf8" })
+/** Git に足したファイル。足していないものは CI にないので見ない。見ると、手元と CI で結果が変わる */
+export function repoFiles(root) {
+  return execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" })
     .split("\0")
     .filter((f) => f !== "" && existsSync(join(root, f)));
 }
 
-/** コミット前の検査に実行の権限があるか。ないと Git は注意を出すだけで飛ばす */
-function hookErrors(root) {
-  const line = execFileSync("git", ["ls-files", "--stage", "--", ".githooks/pre-commit"], { cwd: root, encoding: "utf8" });
-  if (line === "" || line.startsWith("100755")) return [];
+/**
+ * コミット前の検査に実行の権限があるか。ないと Git は注意を出すだけで飛ばす
+ * @param {string} stage `git ls-files --stage -- .githooks/pre-commit` の出力。ファイルがなければ空
+ */
+export function hookErrors(stage) {
+  if (stage === "" || stage.startsWith("100755 ")) return [];
   return [".githooks/pre-commit に実行の権限がない。git update-index --chmod=+x .githooks/pre-commit で付ける"];
 }
 
 function main() {
   const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
   const { errors, notes, sections, refs } = checkDocs(root, repoFiles(root));
-  errors.push(...hookErrors(root));
+  errors.push(...hookErrors(execFileSync("git", ["ls-files", "--stage", "--", ".githooks/pre-commit"], { cwd: root, encoding: "utf8" })));
   for (const note of notes) console.log(`知らせ: ${note}`);
   for (const error of errors) console.error(error);
   console.log(`節 ${sections}、参照 ${refs}、問題 ${errors.length}`);

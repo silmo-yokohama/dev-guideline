@@ -24,8 +24,20 @@ export function pickDocs(output) {
   return docs;
 }
 
-function main([mode, base]) {
-  const range = mode === "--staged" ? ["--cached"] : mode === "--base" && base ? [`${base}...HEAD`] : null;
+/** 引数を、git diff に渡す範囲に変える。使い方が違えば null */
+export function diffRange([mode, base]) {
+  if (mode === "--staged") return ["--cached"];
+  if (mode === "--base" && base) return [`${base}...HEAD`];
+  return null;
+}
+
+/** 動かした textlint の結果を、この道具の終了コードにする。動かせなかったとき（status が null）も失敗にする */
+export function exitCode(run) {
+  return run.status ?? 1;
+}
+
+function main(args) {
+  const range = diffRange(args);
   if (!range) {
     console.error("使い方: lint-text --staged か、lint-text --base <SHA>");
     return 2;
@@ -40,7 +52,7 @@ function main([mode, base]) {
   const config = fileURLToPath(new URL("../.textlintrc.json", import.meta.url));
   const run = spawnSync("npx", ["--no-install", "textlint", "--config", config, ...docs], { stdio: "inherit" });
   if (run.status === 0) console.log(`文書 ${docs.length} 件、問題なし`);
-  return run.status ?? 1;
+  return exitCode(run);
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));

@@ -35,4 +35,4 @@ AI レビューのまとめ役が、共通の手順のあとに読むファイ�
 
 ## 検査のコマンド
 
-なし。`node scripts/check.mjs`、`npm test`、textlint、markdownlint は CI の check が回す。結果は PR の check run で見る。
+なし。`npm run check` は CI の check が回す。結果は PR の check run で見る。
