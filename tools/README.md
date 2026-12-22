@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | [check-docs](check-docs.mjs) | `npx --no-install check-docs` | リンク、節の ID、`仕様:` と `設計:` の行（[DOC-09](../rules/docs.md#doc-09)、[DOC-22](../rules/docs.md#doc-22)）。`.githooks/pre-commit` の実行の権限。Git に足したファイルだけを見るので、新しい文書は `git add` してから回す |
 | [lint-text](lint-text.mjs) | `npx --no-install lint-text --staged`、`--base {コミット}` | 変えた文書の文章（[DOC-23](../rules/docs.md#doc-23)）。設定はこのリポジトリの `.textlintrc.json` |
-| [eslint-next](eslint-next.mjs) | ESLint の設定で `dev-guideline/eslint-next` を読み込む | Next.js のフォルダの向き（[NEXT-02](../rules/nextjs.md#next-02)）。`import()` と `require()`、5 段より深いフォルダから `../` で外へ出る形は見ない |
+| [eslint-next](eslint-next.mjs) | ESLint の設定で `dev-guideline/eslint-next` を読み込む | Next.js のフォルダの向き（[NEXT-02](../rules/nextjs.md#next-02)）。`import()` と `require()`、上限の深さ（eslint-next.mjs の `MAX_DEPTH`）を超えたフォルダから `../` で外へ出る形は見ない |
 
 - 版の指し方と上げ方、npm の `allow-git=root` は、[DEP-01](../rules/supply-chain.md#dep-01) の例外に従う。依存の定義が変わるので、OK が要る（[APV-04](../rules/approval.md#apv-04)）
 - `package.json` の `version` は npm が要るために書いてあるだけで、使わない。版はタグで見る

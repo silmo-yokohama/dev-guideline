@@ -17,8 +17,11 @@ const outside = (depth) => ({ regex: `^(\\./)*(\\.\\./(\\./)*){${depth - 1}}\\.\
 /** 道筋の途中の . と ..（@/components/ui/../../data など）。向きの検査が見る頭の部分と、実際の行き先が変わる */
 const DETOUR = { regex: "(^|/)(?!\\.{1,2}/)[^/]+/\\.{1,2}(/|$)", message: "道筋の途中に . や .. をはさまない（NEXT-02）" };
 
-/** 機能のフォルダの外から、機能の中を読む形（src/features/index.ts からの ./dishes/DishCard など） */
-const INSIDE = { regex: "^\\./[^/]+/", message: "機能の中は、その機能と app だけが読む（NEXT-02）" };
+/**
+ * 機能のフォルダの外（src/features/index.ts など）から、機能を ./ で読む形。
+ * ./dishes が機能のフォルダか隣のファイルかは道筋から見分けられないので、./ は全部止める。ここにはファイルを置かない（NEXT-01）
+ */
+const BESIDE = { regex: "^\\.(/|$)", message: "機能は、その中と app だけが読む（NEXT-02）" };
 
 /**
  * 1 つの層の設定。ESLint は同じ決まりを重ねず、後ろの設定で置き換える。
@@ -33,8 +36,8 @@ function layer(dir, unit, regex, message) {
   const depths = Array.from({ length: MAX_DEPTH }, (_, i) => i + 1);
   return [
     config(`${dir}/**/${FILES}`),
-    // 層のすぐ下のファイル。features では、どの機能の中でもないので、機能の中を ./ で読むのも止める
-    config(`${dir}/${FILES}`, outside(1), ...(unit === dir ? [] : [INSIDE])),
+    // 層のすぐ下のファイル。features では、どの機能の中でもないので、./ で読むのも止める
+    config(`${dir}/${FILES}`, outside(1), ...(unit === dir ? [] : [BESIDE])),
     ...depths.map((depth) => config(`${unit}/${"*/".repeat(depth - 1)}${FILES}`, outside(depth))),
   ];
 }

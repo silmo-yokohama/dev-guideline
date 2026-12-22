@@ -1,5 +1,5 @@
 # 仕様: README.md#このリポジトリを変えるとき
-# ID の重複と形、強さの値、INDEX.md との食い違い、切れたリンク、scripts/ と tools/ のテストと、日本語の文章と Markdown の形を PR ごとに確かめる
+# package.json の check（検査の並びの正本）を、PR ごとに回す
 name: check
 
 on:

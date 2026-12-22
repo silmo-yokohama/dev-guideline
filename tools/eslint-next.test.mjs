@@ -29,8 +29,8 @@ for (const [file, from] of [
   test(`${file} から ${from} は読める`, () => assert.deepEqual(messages(file, from), []));
 }
 
-/** 止めた理由。layer は読んではいけない層、outside は ../ で外へ出る、detour は道筋の途中の . と ..、inside は機能の外から中を読む */
-const REASONS = { layer: /画面とデータの読み出しを知らない|画面を知らない|アプリの言葉を知らない|直接つながず/, outside: /フォルダの外は/, detour: /道筋の途中に/, inside: /その機能と app だけ/ };
+/** 止めた理由。layer は読んではいけない層、outside は ../ で外へ出る、detour は道筋の途中の . と ..、beside は機能の外から ./ で機能を読む */
+const REASONS = { layer: /画面とデータの読み出しを知らない|画面を知らない|アプリの言葉を知らない|直接つながず/, outside: /フォルダの外は/, detour: /道筋の途中に/, beside: /その中と app だけ/ };
 
 for (const [file, from, reason] of [
   ["src/features/dishes/DishCard.tsx", "@/data/recipes", "layer"],
@@ -51,7 +51,9 @@ for (const [file, from, reason] of [
   ["src/features/dishes/DishCard.tsx", "@/components/Header", "layer"],
   ["src/features/Loose.tsx", "@/data/recipes", "layer"],
   ["src/features/Loose.tsx", "../data/recipes", "outside"],
-  ["src/features/index.ts", "./dishes/DishCard", "inside"],
+  ["src/features/index.ts", "./dishes/DishCard", "beside"],
+  ["src/features/index.ts", "./dishes", "beside"],
+  ["src/features/Loose.tsx", "./Other", "beside"],
   ["src/features/dishes/DishCard.tsx", "@/components", "layer"],
   ["src/components/ui/Pill.tsx", "@/components", "layer"],
   ["src/features/dishes/a/b/c/Row.tsx", "@/data/recipes", "layer"],
