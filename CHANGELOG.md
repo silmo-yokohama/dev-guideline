@@ -11,7 +11,9 @@
   - ひな形の `ci.yml` で、gitleaks-action をやめ、版と SHA-256 を固定した gitleaks 本体を直接動かす。PR と main への push で増えたコミットは、数によらず全部調べる。マージのコミットで入った変更も見る。調べるコミットが 0 個なら、不合格として止める。ログには、見つけた場所だけを出す
   - 秘密の混入の検査に、PR を読む権限（`pull-requests: read`）は要らなくなった
   - main への push の検査は、続けてマージしても取り消されない
-  - 前からあるリポジトリは、`ci.yml` の `secrets` と `concurrency`、`docs/development/workflow.md` の gitleaks の行を写す。版の上げ方もそこに書いた
+  - ひな形の `dependabot.yml` で、`textlint` で始まる部品も Dependabot が PR を出すようにした。手で上げる形は、DEP-01 の例外に入っていないため。代わりに、手で上げる dev-guideline を外した
+  - gitleaks の版の上げ方と、`textlint` の PR の受け方を、ひな形の `workflow.md` に書いた
+  - 前からあるリポジトリは、ひな形の `ci.yml`、`dependabot.yml`、`workflow.md` の変わった所を写す
 
 ## v1.0.11
 

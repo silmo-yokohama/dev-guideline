@@ -10,11 +10,14 @@ updates:
     cooldown:
       default-days: 7
     groups:
+      # 文章の検査の部品は 1 つの PR にまとめる。非公開なら消す
+      textlint:
+        patterns: ["textlint*"]
       minor-and-patch:
         update-types: [minor, patch]
-    # 文章の検査の部品は、dev-guideline が決めた版に合わせる。dev-guideline の版（SHA）を上げる PR で一緒に上げる。非公開なら消す
     ignore:
-      - dependency-name: "textlint*"
+      # 手の PR で上げる（DEP-01 の例外）
+      - dependency-name: dev-guideline
 
   - package-ecosystem: github-actions
     directory: /

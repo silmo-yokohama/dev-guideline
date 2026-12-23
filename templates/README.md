@@ -51,7 +51,7 @@ rg -n --hidden -g '!.git' -g '!node_modules' -g '*.md' '<!--' .
 | `eslint.config.mjs` | `eslint-plugin-security` の行と「危ない書き方」を消す | そのまま |
 | `.githooks/pre-commit` | そのまま | `lint-text` の行を消す |
 | `.github/workflows/ci.yml` | そのまま | 「文章」の段と、`check` の `fetch-depth` を消す。`secrets` の `fetch-depth` は残す |
-| `.github/dependabot.yml` | そのまま | textlint の `ignore` を消す |
+| `.github/dependabot.yml` | そのまま | textlint の `groups` を消す |
 | `docs/development/quality.md` | 検査の表で CodeQL を残す | 検査の表の「文章」を消す |
 | GitHub の Settings | CodeQL の既定の設定を有効にする（[QA-15](../rules/quality.md#qa-15)） | なし |
 
