@@ -64,7 +64,8 @@ jobs:
           echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf "${RUNNER_TEMP}/gitleaks.tar.gz" -C "${RUNNER_TEMP}" gitleaks
       # PR は base から head まで、main への push は押したコミットを、数に関係なく全部調べる。
-      # マージのコミットで入った変更も見るよう -m を付ける。ログに値が残らないよう、見つけた値は伏せる（--redact）
+      # マージのコミットで入った変更も見るよう -m を付ける。
+      # ログには見つけた場所だけを出す。--verbose は使わない。--redact を付けても、同じ行にほかの鍵があると、その一部が前後の文字として出るため
       - name: 秘密の混入
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -76,7 +77,7 @@ jobs:
           if [ "${EVENT_NAME}" = "pull_request" ]; then
             range="${PR_BASE}..${PR_HEAD}"
           elif [ "${PUSH_BEFORE}" = "0000000000000000000000000000000000000000" ]; then
-            # 初めての push は比べる元がないので、履歴を全部調べる
+            # 初めての push と、main を消して作り直した push は、比べる元がない。履歴を全部調べる
             range="${PUSH_AFTER}"
           else
             range="${PUSH_BEFORE}..${PUSH_AFTER}"
@@ -88,4 +89,9 @@ jobs:
             exit 1
           fi
           echo "調べるコミット: ${count} 件"
-          "${RUNNER_TEMP}/gitleaks" git --no-banner --redact --verbose --exit-code 1 --log-opts="-m ${range}" .
+          report="${RUNNER_TEMP}/gitleaks.json"
+          if ! "${RUNNER_TEMP}/gitleaks" git --no-banner --redact --report-path="${report}" --log-opts="-m ${range}" .; then
+            echo "::error::秘密の混入の検査に失敗した。見つけた場所があれば、下に並べる"
+            jq -r '.[] | "\(.RuleID)  \(.File):\(.StartLine)  \(.Commit)"' "${report}"
+            exit 1
+          fi
