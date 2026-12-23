@@ -27,7 +27,7 @@
 
 <!-- Dependabot の設定のファイル、更新する部品の種類 -->
 
-- dev-guideline と、`textlint` で始まる部品は、手の PR で一緒に上げる（共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01)）。`textlint` の版は、dev-guideline の `peerDependencies` に合わせる。非公開なら、`textlint` のことを消す
+- dev-guideline と、その `peerDependencies` にある部品（`textlint` と 2 つの preset）は、手の PR で一緒に上げる（共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01)）。部品の版は `peerDependencies` に合わせる。ほかの `textlint` の部品を足したら、Dependabot に任せる。非公開なら、dev-guideline のことだけを残す
 - 鍵の混入を見る gitleaks は、Dependabot が版を上げないので、これも手で PR を出す（DEP-01、[APV-04](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-04)）。公式のリリースの `checksums.txt` を見て、[ci.yml](../../.github/workflows/ci.yml) の版と SHA-256 を一緒に直す
 
 ### 大きい版上げを止めている部品

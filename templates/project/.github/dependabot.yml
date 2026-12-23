@@ -13,10 +13,12 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # 手の PR で一緒に上げる（DEP-01 の例外）。textlint の版は dev-guideline が決めていて、別々に上げると npm が入れるのを断る。
-      # 非公開なら textlint の行を消す
+      # 手の PR で一緒に上げる（DEP-01 の例外）。textlint の 3 つは dev-guideline の peerDependencies の版に合わせる。
+      # 別々に上げると npm が入れるのを断るため。非公開なら textlint の行を消す
       - dependency-name: dev-guideline
-      - dependency-name: "textlint*"
+      - dependency-name: textlint
+      - dependency-name: textlint-rule-preset-ai-writing
+      - dependency-name: textlint-rule-preset-ja-technical-writing
 
   - package-ecosystem: github-actions
     directory: /
