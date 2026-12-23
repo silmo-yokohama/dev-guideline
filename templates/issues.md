@@ -1,6 +1,6 @@
 # issue の型とラベル
 
-プランニングすると決めたタスク（[ROLE-10](../rules/roles.md#role-10)）は、GitHub の issue で管理する。計画もここに書き、PR には写さない。新しいアプリと作り直しの計画は `docs/roadmap.md` に書く（[ROLE-11](../rules/roles.md#role-11)）。立てて閉じるのは、作業する AI がする。SilMo さんの返事待ちは、会話の道具の側で頼む。
+プランニングすると決めたタスク（[ROLE-10](../rules/roles.md#role-10)）は、GitHub の issue で管理する。計画もここに書き、PR には写さない（OK で兼ねる所だけは [APV-10](../rules/approval.md#apv-10)）。新しいアプリと作り直しの計画は `docs/roadmap.md` に書く（[ROLE-11](../rules/roles.md#role-11)）。立てて閉じるのは、作業する AI がする。SilMo さんの返事待ちは、会話の道具の側で頼む。
 
 ## 本文の型
 
