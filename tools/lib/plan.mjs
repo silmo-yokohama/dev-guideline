@@ -4,10 +4,10 @@
 import { stripFences } from "./markdown.mjs";
 
 const STARTED = new Set(["作業中", "完了"]);
-const STATES = new Set([...STARTED, "", "やめた"]);
+export const STATES = new Set([...STARTED, "", "やめた"]);
 const DATE = /\d{4}\s*[-/年]\s*\d{1,2}\s*[-/月]\s*\d{1,2}/;
 /** 土台が済んだと言うために要るファイル。名前の大文字と小文字は分けない。文書は、同じ名前のフォルダに分けてあってもよい（DOC-18） */
-const BASE = ["AGENTS.md", "CLAUDE.md", "README.md", "docs/README.md", "docs/specs/overview.md", "docs/design/architecture.md", "docs/development/workflow.md", "docs/development/quality.md", ".claude/settings.json", ".githooks/pre-commit", ".github/dependabot.yml", ".github/pull_request_template.md", ".github/workflows/ci.yml", ".github/workflows/ai-review.yml"];
+export const BASE = ["AGENTS.md", "CLAUDE.md", "README.md", "docs/README.md", "docs/specs/overview.md", "docs/design/architecture.md", "docs/development/workflow.md", "docs/development/quality.md", ".claude/settings.json", ".githooks/pre-commit", ".github/dependabot.yml", ".github/pull_request_template.md", ".github/workflows/ci.yml", ".github/workflows/ai-review.yml"];
 
 /** 表の 1 行を欄に分ける。太字とリンクの飾りは外す */
 const cells = (line) => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.replace(/\*\*|\[|\]\([^)]*\)/g, "").trim());
