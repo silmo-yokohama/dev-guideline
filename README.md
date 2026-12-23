@@ -102,7 +102,7 @@ overrides:
 
 ## 読み方
 
-作業する AI は、版を指して `gh api` で読む。このリポジトリは公開しているので、ブラウザの `blob/v1/…` でも読める。
+作業する AI は、版を指して `gh api` で読む。
 
 ```bash
 gh api "repos/silmo-yokohama/dev-guideline/contents/rules/agent.md?ref=v1" -H "Accept: application/vnd.github.raw"
@@ -115,5 +115,3 @@ gh api "repos/silmo-yokohama/dev-guideline/contents/rules/agent.md?ref=v1" -H "A
 - 動く大きい版のタグ `v1` と、動かさない版のタグ `v1.N.M` を付ける。各リポジトリの文書は `blob/v1/…` で指し、AI レビューは動かさない版で固定して読む
 - ルールを足す、きびしくする、言葉を直すときは小さい版を上げる。ゆるめる、やめる、ID の付け方を変えるときは、変わることを [CHANGELOG.md](CHANGELOG.md) に ID で書く。呼び出し側の書き換えが要るときだけ `v2` にする
 - タグは、main にマージすると自動で付く。マージの OK が、そのまま各リポジトリへ配る OK になる。止まったときと、前の版へ戻すときは [版のタグの仕組み](docs/maintaining.md#版のタグの仕組み) を見る
-- AI レビューは、`v1` ではなく固定した SHA で読む。そのため、マージしてから ai-review が SHA を上げる PR をマージするまでの間は、作業する AI（`v1` を読む）が AI レビューより新しい版を読む。AI レビューは古い版の決まりで見るだけで、SHA を上げれば追いつく
-- まだタグに入っていない変更は、各リポジトリには効いていない

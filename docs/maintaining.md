@@ -31,6 +31,8 @@
 
 AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](../review-input/action.yml) をコミットの SHA で固定して呼ぶ。受け取るのは、この版の README.md、INDEX.md、`rules/` の全文。全文はファイルに置いてまとめ役が読み、手順には INDEX.md と `rules/approval.md` だけを入れる（[ai-review の動き方](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#動き方)）。
 
+- AI レビューは、`v1` ではなく固定した SHA で読む。マージしてから ai-review が SHA を上げる PR をマージするまでの間は、作業する AI（`v1` を読む）が AI レビューより新しい版を読む。AI レビューは古い版の決まりで見るだけで、SHA を上げれば追いつく
+- まだタグに入っていない変更は、各リポジトリには効いていない
 - ai-review は、このリポジトリを checkout せず、action として呼ぶ。GitHub が action をこのリポジトリの中身ごと取り込むので、決まりの文書を読める。このリポジトリは公開しているので、呼ぶ側の公開・非公開によらず、Actions の Access の設定なしで呼べる
 - 公開のリポジトリでは、フォークに push したコミットも `silmo-yokohama/dev-guideline/review-input@SHA` の形で呼べてしまう。ai-review が SHA を変えるときは、その SHA にこのリポジトリの版のタグ（`v1.0.N`）が付いているかを確かめる（ai-review の [版の決まり](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#版の決まり)）
 - 取り込めないとき、文書が 1 つでも欠けているときは、ジョブが止まってレビューが出ない。最新のコミットへの AI レビューがないとマージの条件（[FLOW-11](../rules/workflow.md#flow-11)）がそろわないので、決まりを読めないまま OK が要らないと見なしてマージすることはない
