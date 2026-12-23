@@ -27,7 +27,7 @@
 
 <!-- Dependabot の設定のファイル、更新する部品の種類 -->
 
-- 鍵の混入を見る gitleaks は、Dependabot が版を上げない。上げるときは、出てから 7 日たった版を選び、公式のリリースの `checksums.txt` を見て、[ci.yml](../../.github/workflows/ci.yml) の版と SHA-256 を一緒に直す。この PR は OK が要る（共通の [APV-04](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-04)）
+- 鍵の混入を見る gitleaks は、Dependabot が版を上げないので、手で PR を出す（共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01)、[APV-04](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-04)）。公式のリリースの `checksums.txt` を見て、[ci.yml](../../.github/workflows/ci.yml) の版と SHA-256 を一緒に直す
 
 ### 大きい版上げを止めている部品
 

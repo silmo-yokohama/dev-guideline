@@ -4,13 +4,14 @@
 
 ## v1.0.12
 
-ひな形の秘密の混入の検査が、PR の 31 個目からのコミットと、マージのコミットを見ていなかったのを直した。ルールは変えていない。
+ひな形の秘密の混入の検査が、PR の 31 個目からのコミットと、マージのコミットを見ていなかったのを直した。
 
+- **ゆるめた:** DEP-01 に、手で版を上げてよい例外として、CI で直接動かす gitleaks 本体を足した。Dependabot からは見えないため。7 日待つのは同じ。作業した AI の案で、この版の PR（#31）の OK で決まる
 - **ルールのほか:**
   - ひな形の `ci.yml` で、gitleaks-action をやめ、版と SHA-256 を固定した gitleaks 本体を直接動かす。PR と main への push で増えたコミットは、数によらず全部調べる。マージのコミットで入った変更も見る。調べるコミットが 0 個なら、不合格として止める
   - 秘密の混入の検査に、PR を読む権限（`pull-requests: read`）は要らなくなった
   - main への push の検査は、続けてマージしても取り消されない
-  - 前からあるリポジトリは、`ci.yml` の `secrets` と `concurrency`、`docs/development/workflow.md` の gitleaks の行を写す。gitleaks の版は Dependabot が上げないので、上げ方をそこに書いた
+  - 前からあるリポジトリは、`ci.yml` の `secrets` と `concurrency`、`docs/development/workflow.md` の gitleaks の行を写す。版の上げ方もそこに書いた
 
 ## v1.0.11
 
