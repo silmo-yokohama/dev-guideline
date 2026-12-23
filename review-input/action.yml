@@ -1,4 +1,4 @@
-# 仕様: README.md#ai-レビューへの渡し方
+# 仕様: docs/maintaining.md#ai-レビューへの渡し方
 # AI レビュー（silmo-yokohama/ai-review）のまとめ役に渡す、この版の決まりの全文を出す。
 # checkout せずに action として使うと、GitHub がこのリポジトリの中身ごと取り込むので、決まりの文書を読める。
 # ai-review は、この action をコミットの SHA で固定して呼ぶ。取り込めないときはジョブが止まり、レビューは出ない。

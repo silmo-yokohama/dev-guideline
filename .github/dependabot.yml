@@ -1,4 +1,4 @@
-# 仕様: README.md#このリポジトリを変えるとき
+# 仕様: docs/maintaining.md#このリポジトリを変えるとき
 # 文書を確かめる道具（package.json）と、ワークフローの部品を、毎週まとめて上げる（DEP-01）
 version: 2
 updates:

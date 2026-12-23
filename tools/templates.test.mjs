@@ -1,4 +1,4 @@
-// 仕様: README.md#このリポジトリを変えるとき
+// 仕様: docs/maintaining.md#このリポジトリを変えるとき
 // ひな形と、各リポジトリが使う道具が食い違っていないかを確かめる
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -7,18 +7,21 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkDocs } from "./check-docs.mjs";
+import { BASE, STATES } from "./lib/plan.mjs";
 
 const source = fileURLToPath(new URL("../templates/project", import.meta.url));
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
 
-test("ひな形を埋めたものが check-docs を通る", () => {
+// ひな形を写して {…} を埋めたリポジトリを作り、edit で直してから check-docs に通す
+const checkFilled = (edit = () => {}) => {
   const root = mkdtempSync(join(tmpdir(), "templates-"));
   try {
     cpSync(source, root, { recursive: true });
-    // AI レビューの 2 つは ai-review から写す（templates/README.md）
+    // AI レビューの 3 つは ai-review から写す（templates/README.md）
     writeFileSync(join(root, ".github/ai-review.md"), "");
     writeFileSync(join(root, ".github/ai-review-rules.yml"), "");
+    writeFileSync(join(root, ".github/workflows/ai-review.yml"), "");
     const files = walk(root).map((f) => relative(root, f));
     let n = 0;
     for (const file of files.filter((f) => f.endsWith(".md"))) {
@@ -27,12 +30,46 @@ test("ひな形を埋めたものが check-docs を通る", () => {
         .replace(/\{英語の名前\}/g, () => `x${n++}`);
       writeFileSync(join(root, file), text);
     }
-    const { errors, sections } = checkDocs(root, files);
-    assert.deepEqual(errors, []);
-    assert.ok(sections > 10);
+    edit(root);
+    return checkDocs(root, files);
   } finally {
     rmSync(root, { recursive: true });
   }
+};
+
+// ひな形の計画に、OK の日とタスクの状態を書き込む
+const fillPlan = (ok, states) => (root) => {
+  const file = join(root, "docs/roadmap.md");
+  const before = readFileSync(file, "utf8");
+  let text = before.replace("**計画の OK:** まだ", `**計画の OK:** ${ok}`);
+  for (const [id, state] of Object.entries(states)) text = text.replace(new RegExp(`^(\\| ${id} \\|.*\\|)  \\|$`, "m"), `$1 ${state} |`);
+  assert.notEqual(text, before);
+  for (const [id, state] of Object.entries(states)) assert.match(text, new RegExp(`^\\| ${id} \\|.*\\| ${state} \\|$`, "m"));
+  writeFileSync(file, text);
+};
+
+test("ひな形を埋めたものが check-docs を通る", () => {
+  const { errors, sections } = checkFilled();
+  assert.deepEqual(errors, []);
+  assert.ok(sections > 10);
+});
+
+test("ひな形の計画で、土台が完了なら次のタスクを始められる", () => {
+  assert.deepEqual(checkFilled(fillPlan("2026-12-23", { T1: "完了", T2: "作業中" })).errors, []);
+});
+
+test("ひな形の計画で、OK の前に始めると止める", () => {
+  assert.match(checkFilled(fillPlan("まだ（返事待ち）", { T1: "作業中" })).errors.join("\n"), /日付がない/);
+});
+
+test("土台のファイルの一覧が、ひな形と ai-review から写すものにある", () => {
+  const files = new Set([...walk(source).map((f) => relative(source, f)), ".github/workflows/ai-review.yml"]);
+  assert.deepEqual(BASE.filter((f) => !files.has(f)), []);
+});
+
+test("計画の状態の言葉が、ひな形の説明と同じ", () => {
+  const line = readFileSync(join(source, "docs/roadmap.md"), "utf8").match(/^- \*\*状態:\*\* (.+?)のどれか/m)[1];
+  assert.deepEqual([...line.matchAll(/「([^」]+)」/g)].map((m) => (m[1] === "（空）" ? "" : m[1])).sort(), [...STATES].sort());
 });
 
 test("DOC-19 の章の一覧が、型の見出しと同じ", () => {
