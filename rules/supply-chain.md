@@ -9,7 +9,7 @@
 - 強さ: 標準
 - 確かめ方: AI レビュー
 - 決まり: 部品の更新は、Dependabot が出す PR で行う。出たばかりの版は 7 日待ってから出す（`cooldown`）。手の PR で上げてよいのは、次の 2 つだけ
-  - GitHub から直接入れる silmo-yokohama/dev-guideline と、その `peerDependencies` に同じ PR で版を合わせる部品（dev-guideline が 7 日待った版）。前者はコミットの SHA で固定し、7 日は待たない。その SHA が main にあり、版のタグ（`v1.0.N`）が付いているかを確かめ、版を PR の本文に書く。npm の `allow-git=root` までは認める
+  - GitHub から直接入れる silmo-yokohama/dev-guideline と、その `peerDependencies` に版を合わせる部品。後者は同じ PR で、前者が 7 日待った版にする。前者は SHA で固定し、7 日は待たない。その SHA が main にあり、版のタグ（`v1.0.N`）が付いているかを確かめ、版を PR の本文に書く。npm の `allow-git=root` までは認める
   - CI で直接動かす gitleaks 本体。版と公式の SHA-256 で固定し、7 日待つ
 - 理由: 乗っ取られた版の多くは、数日で取り下げられるため。SHA で指すのは、タグは付け替えられるため。main にあるかを見るのは、フォークの SHA でも入るため
 - 出典: ai-review `rules/safety.md`
