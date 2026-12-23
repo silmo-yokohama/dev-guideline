@@ -1,4 +1,4 @@
-# 仕様: README.md#このリポジトリを変えるとき
+# 仕様: docs/maintaining.md#このリポジトリを変えるとき
 # package.json の check（検査の並びの正本）を、PR ごとに回す
 name: check
 

@@ -31,6 +31,8 @@ gh api "repos/silmo-yokohama/dev-guideline/contents/README.md?ref=v1" -H "Accept
 | お金 | [共通: cost.md](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/cost.md) |
 | AI レビューの指摘を受けたとき                     | [共通: handling-findings.md](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md)  |
 | PR を出す、指摘に返信する、マージする道具         | [共通: 作業する AI の道具](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#作業する-ai-の道具) |
+| 今あるタスク。作り始める前に見る | GitHub の issue（`タスク` のラベル） |
+| ゴールと作る順番 | [docs/roadmap.md](docs/roadmap.md) |
 | 何を作っているか                                  | [docs/specs/overview.md](docs/specs/overview.md)                                                             |
 | どう作っているか、全体の構成                      | [docs/design/architecture.md](docs/design/architecture.md)                                                   |
 | このリポジトリの進め方（入口、OK の当てはめなど） | [docs/development/workflow.md](docs/development/workflow.md)                                                 |

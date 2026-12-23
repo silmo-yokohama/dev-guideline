@@ -1,4 +1,4 @@
-// 仕様: README.md#ai-レビューへの渡し方
+// 仕様: docs/maintaining.md#ai-レビューへの渡し方
 import assert from "node:assert/strict";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

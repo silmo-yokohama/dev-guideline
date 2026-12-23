@@ -1,4 +1,4 @@
-// 仕様: README.md#このリポジトリを変えるとき
+// 仕様: docs/maintaining.md#このリポジトリを変えるとき
 // ひな形と、各リポジトリが使う道具が食い違っていないかを確かめる
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";

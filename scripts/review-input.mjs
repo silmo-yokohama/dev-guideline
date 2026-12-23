@@ -1,4 +1,4 @@
-// 仕様: README.md#ai-レビューへの渡し方
+// 仕様: docs/maintaining.md#ai-レビューへの渡し方
 // AI レビューに渡す文書の並び（review-input/action.yml の files）を読み、抜けと大きさを確かめる。外の部品は使わない。
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";

@@ -4,10 +4,12 @@
 
 ## 始め方
 
-始める前に、AI レビューが読む dev-guideline の版（ai-review の [review.yml](https://github.com/silmo-yokohama/ai-review/blob/v1/.github/workflows/review.yml)）を見る。v1.0.10 か、それより新しければよい。前の版だと、ID で指す形を間違いと見なす。
+始める前に、AI レビューが読む dev-guideline の版（ai-review の [review.yml](https://github.com/silmo-yokohama/ai-review/blob/v1/.github/workflows/review.yml)）を見る。v1.0.11 か、それより新しければよい。前の版だと、ID で指す形を間違いと見なす。
+
+先に計画を立て、SilMo さんの OK をもらう（[ROLE-11](../rules/roles.md#role-11)）。下の手順の全部が、計画の T1（土台）に当たる。タスクは issue で管理するので、先に [ラベル](issues.md#ラベル) を作る。
 
 1. アプリを作る（Next.js なら `create-next-app`）。`.nvmrc` に Node.js の版を書く
-2. [project/](project/) の中身を、`.` で始まるファイルも含めて上書きで写す
+2. [project/](project/) の中身を、`.` で始まるファイルも含めて上書きで写す。計画（`docs/roadmap.md`）や仕様書など、もう書いた文書は上書きしない
 3. 要らない文書を消す。どれを書くかは [DOC-16](../rules/docs.md#doc-16) の表にある
 4. `{…}` を書き換え、`<!-- -->` の案内を消す。`overview.md` の目的から書き始める
 5. [検査の道具](#検査の道具) を入れ、[公開と非公開の違い](#公開と非公開の違い) に合わせて消す
@@ -21,6 +23,27 @@
 rg -n --hidden -g '!.git' -g '!node_modules' '\{[^}$]*[ぁ-んァ-ヶ一-龠…][^}]*\}|`\{' -g '*.md' .
 rg -n --hidden -g '!.git' -g '!node_modules' -g '*.md' '<!--' .
 ```
+
+<a id="plan-ok"></a>
+
+### 計画の OK を頼む一通
+
+頼み方は [APV-14](../rules/approval.md#apv-14) に従い、OK と NG のときに起きること、おすすめと理由、戻し方も短く添える。書くのは次の 6 つ。分からないものは、分からないと書いて聞く。
+
+1. ゴールと、このリポジトリの役目（お手本にする、自分だけで使う、など）
+2. 初回に作らないもの
+3. 作り直しなら、残すものと捨てるもの（コード、データ、公開中の住所）
+4. 順番と、それぞれで作る画面。残すデータ、使う外のサービス、足す部品、お金、安全を弱めるもの。ここで見せていないものは、OK をもらったことにならない
+   - 書き方は、サービスと部品は名前、お金は金額、データは残すものと見える人、安全はゆるめる所まで
+   - 土台で入れる検査、部品、AI の権限、OK の一覧は「ひな形どおり」と一言書く。ひな形と変える所だけ、1 つずつ書く
+5. 用意してもらうものと、どのタスクの前までか。公開の前にもう一度見せるもの
+6. 決めてほしいこと（3 つまで。急がないものは未決に置く）
+
+### 今あるアプリを作り直すとき
+
+- 前の `CLAUDE.md`、設計の決まり、検査の設定は、直さずにひな形から作る。前の検査より弱くなるところは、計画の OK を頼む一通に書く
+- 計画の「引き継ぐもの」にないデータや公開中の住所を見つけたら、捨てる前に聞く
+- 公開中のアプリの不具合と安全の直しは、計画と関わりなく、いつもの流れで入れる
 
 ### 公開と非公開の違い
 
@@ -53,7 +76,7 @@ rg -n --hidden -g '!.git' -g '!node_modules' -g '*.md' '<!--' .
 
 ```bash
 # 入れる版の SHA を調べる。2 行目が ahead か identical なら、その SHA は main にある
-gh api "repos/silmo-yokohama/dev-guideline/commits/{版。例: v1.0.10}" --jq .sha
+gh api "repos/silmo-yokohama/dev-guideline/commits/{版。例: v1.0.11}" --jq .sha
 gh api "repos/silmo-yokohama/dev-guideline/compare/{SHA}...main" --jq .status
 npm install --save-dev --save-exact "github:silmo-yokohama/dev-guideline#{SHA}" prettier vitest
 ```

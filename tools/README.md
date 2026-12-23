@@ -4,7 +4,7 @@
 
 | 道具 | 使い方 | 確かめること |
 | --- | --- | --- |
-| [check-docs](check-docs.mjs) | `npx --no-install check-docs` | リンク、節の ID、`仕様:` と `設計:` の行（[DOC-09](../rules/docs.md#doc-09)、[DOC-22](../rules/docs.md#doc-22)）。`.githooks/pre-commit` の実行の権限。Git に足したファイルだけを見るので、新しい文書は `git add` してから回す |
+| [check-docs](check-docs.mjs) | `npx --no-install check-docs` | リンク、節の ID、`仕様:` と `設計:` の行（[DOC-09](../rules/docs.md#doc-09)、[DOC-22](../rules/docs.md#doc-22)）。`.githooks/pre-commit` の実行の権限。計画の OK の日付と、土台の順番とファイル（[ROLE-11](../rules/roles.md#role-11)）。Git に足したファイルだけを見るので、新しい文書は `git add` してから回す |
 | [lint-text](lint-text.mjs) | `npx --no-install lint-text --staged`、`--base {コミット}` | 変えた文書の文章（[DOC-23](../rules/docs.md#doc-23)）。設定はこのリポジトリの `.textlintrc.json` |
 | [eslint-next](eslint-next.mjs) | ESLint の設定で `dev-guideline/eslint-next` を読み込む | Next.js のフォルダの向き（[NEXT-02](../rules/nextjs.md#next-02)）。`import()` と `require()`、上限の深さ（eslint-next.mjs の `MAX_DEPTH`）を超えたフォルダから `../` で外へ出る形は見ない |
 

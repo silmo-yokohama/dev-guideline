@@ -37,7 +37,7 @@
   | --- | --- | --- |
   | `docs/specs/` | 仕様書。何を・なぜ（[DOC-15](#doc-15)） | 変わったら上書きする。消えた仕様は残さない |
   | `docs/design/` | 設計書。どう作るか（[DOC-15](#doc-15)） | 変わったら上書きする。消えた作りは残さない |
-  | `docs/roadmap.md` | 作る順番、確かめること、未決のこと | 済んだら印を付ける。未決が決まったら、仕様書か決まりの文書に書いて未決から消し、書く基準に当たれば決定記録も書く |
+  | `docs/roadmap.md` | 計画（[ROLE-11](roles.md#role-11)）、作る順番、確かめること、未決のこと | 済んだら印を付ける。未決が決まったら、仕様書か決まりの文書に書いて未決から消し、書く基準に当たれば決定記録も書く |
   | `docs/development/` | そのリポジトリだけの進め方と品質の決まり、AI レビューの設定 | 変わったら上書きする。共通の決まりは写さず、この共通の決まりを指す |
   | `docs/operations/` | 環境とサービス、鍵の置き場所、運用の手順 | 変わったら上書きする |
   | `docs/decisions/` | 決定記録。何をなぜ決めたか | [DOC-10](#doc-10)〜[DOC-14](#doc-14) の決まりで書く |
@@ -135,7 +135,7 @@
   | `docs/specs/api.md` | アプリの外（別のサービス、AI、ほかのアプリ）から呼ばれる API がある | 1 つの API |
   | `docs/design/architecture.md` | 必ず | 層、つなぎ方 |
   | `docs/design/data.md` | データを残す（外の CMS を含む） | 1 つのデータのまとまり |
-  | `docs/roadmap.md` | 作りかけや未決がある | アプリ全体で 1 つの文書 |
+  | `docs/roadmap.md` | 計画が要る（[ROLE-11](roles.md#role-11)）、作りかけや未決がある | アプリ全体で 1 つの文書 |
   | `docs/operations/environments.md` | 外のサービスや鍵を使う | アプリ全体で 1 つの文書 |
   | `docs/operations/runbook.md` | 人か AI が手で行う手順がある | 1 つの手順 |
 
@@ -190,7 +190,7 @@
   | `api.md` | API の一覧、API-common 全部の API に共通、API-{…} |
   | `architecture.md` | ARC-overview 全体のつながり、ARC-layers 層の分け方、ARC-pages ページの作り方、ARC-services 外のサービスとのつなぎ方、ARC-api API の作り、ARC-sources 正本の場所、ARC-guards 守りの作り |
   | `data.md` | データの一覧、DAT-{…}、形を変えるとき |
-  | `roadmap.md` | 作る順番、確かめること、未決のこと |
+  | `roadmap.md` | ゴール、引き継ぐもの、作る順番、用意するもの、抜けの確かめ、確かめること、未決のこと |
   | `environments.md` | 使っているサービス、鍵と変数の置き場所、自動で動くもの、お金 |
 
 - 理由: 初めて見るリポジトリでも、同じ場所を読めばよいようにするため

@@ -1,4 +1,4 @@
-// 仕様: README.md#このリポジトリを変えるとき
+// 仕様: docs/maintaining.md#このリポジトリを変えるとき
 // 決まりの文書を確かめ、INDEX.md を作る。外の部品は使わない。
 //   node scripts/check.mjs          確かめる（食い違いがあれば 1 で終わる）
 //   node scripts/check.mjs --write  INDEX.md を作り直してから確かめる
