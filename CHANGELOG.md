@@ -6,13 +6,15 @@
 
 ひな形の秘密の混入の検査が、PR の 31 個目からのコミットと、マージのコミットを見ていなかったのを直した。
 
-- **ゆるめた:** DEP-01 に、手で版を上げてよい例外として、CI で直接動かす gitleaks 本体を足した。Dependabot からは見えないため。7 日待つのは同じ。作業した AI の案で、この版の PR（#31）の OK で決まる
+- **ゆるめた:** DEP-01 に、手で版を上げてよい例外を 2 つ足した。作業した AI の案で、この版の PR（#31）の OK で決まる
+  - CI で直接動かす gitleaks 本体。Dependabot からは見えないため。7 日待つのは同じ
+  - dev-guideline と同じ PR で版を合わせる `textlint*`。別々に上げると npm が入れるのを断るため。ひな形は前からこの形で、決まりのほうに書いていなかった
 - **ルールのほか:**
   - ひな形の `ci.yml` で、gitleaks-action をやめ、版と SHA-256 を固定した gitleaks 本体を直接動かす。PR と main への push で増えたコミットは、数によらず全部調べる。マージのコミットで入った変更も見る。調べるコミットが 0 個なら、不合格として止める。ログには、見つけた場所だけを出す
   - 秘密の混入の検査に、PR を読む権限（`pull-requests: read`）は要らなくなった
   - main への push の検査は、続けてマージしても取り消されない
-  - ひな形の `dependabot.yml` で、`textlint` で始まる部品も Dependabot が PR を出すようにした。手で上げる形は、DEP-01 の例外に入っていないため。代わりに、手で上げる dev-guideline を外した
-  - gitleaks の版の上げ方と、`textlint` の PR の受け方を、ひな形の `workflow.md` に書いた
+  - ひな形の `dependabot.yml` で、手で上げる dev-guideline も Dependabot から外した
+  - 手で版を上げる部品と、上げ方を、ひな形の `workflow.md` に書いた
   - 前からあるリポジトリは、ひな形の `ci.yml`、`dependabot.yml`、`workflow.md` の変わった所を写す
 
 ## v1.0.11

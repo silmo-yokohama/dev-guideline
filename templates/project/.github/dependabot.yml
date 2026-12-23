@@ -10,14 +10,13 @@ updates:
     cooldown:
       default-days: 7
     groups:
-      # 文章の検査の部品は 1 つの PR にまとめる。非公開なら消す
-      textlint:
-        patterns: ["textlint*"]
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # 手の PR で上げる（DEP-01 の例外）
+      # 手の PR で一緒に上げる（DEP-01 の例外）。textlint の版は dev-guideline が決めていて、別々に上げると npm が入れるのを断る。
+      # 非公開なら textlint の行を消す
       - dependency-name: dev-guideline
+      - dependency-name: "textlint*"
 
   - package-ecosystem: github-actions
     directory: /
