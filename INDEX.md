@@ -13,8 +13,8 @@
 | [ROLE-05](rules/roles.md#role-05) | 必須 | AI レビュー | 自分でマージできる範囲を、自分で広げない |
 | [ROLE-06](rules/roles.md#role-06) | 推奨 | AI レビュー | 決めたことを決まりの文書に書きためる |
 | [ROLE-07](rules/roles.md#role-07) | 推奨 | AI レビュー | 保守しやすい設計を考えてから書く |
-| [ROLE-10](rules/roles.md#role-10) | 必須 | AI レビュー | 書く前に、変更に合った大きさの計画を立てる |
-| [ROLE-11](rules/roles.md#role-11) | 必須 | 作業する AI | 新しいアプリと作り直しは、計画の OK から始める |
+| [ROLE-10](rules/roles.md#role-10) | 必須 | 作業する AI | 書く前に、プランニングするかを SilMo さんに聞く |
+| [ROLE-11](rules/roles.md#role-11) | 必須 | 作業する AI | 新しいアプリと作り直しは、計画を勧める |
 | [ROLE-12](rules/roles.md#role-12) | 必須 | 作業する AI | 計画を黙って変えない |
 | [ROLE-08](rules/roles.md#role-08) | 必須 | AI レビュー | AI レビューは判断の材料を出す |
 | [ROLE-09](rules/roles.md#role-09) | 必須 | AI レビュー | AI レビューはコードを直さない |

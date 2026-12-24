@@ -135,7 +135,7 @@
   | `docs/specs/api.md` | アプリの外（別のサービス、AI、ほかのアプリ）から呼ばれる API がある | 1 つの API |
   | `docs/design/architecture.md` | 必ず | 層、つなぎ方 |
   | `docs/design/data.md` | データを残す（外の CMS を含む） | 1 つのデータのまとまり |
-  | `docs/roadmap.md` | 計画が要る（[ROLE-11](roles.md#role-11)）、作りかけや未決がある | アプリ全体で 1 つの文書 |
+  | `docs/roadmap.md` | 計画を立てた（[ROLE-11](roles.md#role-11)）、作りかけや未決がある | アプリ全体で 1 つの文書 |
   | `docs/operations/environments.md` | 外のサービスや鍵を使う | アプリ全体で 1 つの文書 |
   | `docs/operations/runbook.md` | 人か AI が手で行う手順がある | 1 つの手順 |
 

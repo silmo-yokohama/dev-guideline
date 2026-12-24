@@ -21,4 +21,5 @@ ai-review にいたころの決定記録（0001〜0007）は、ai-review の [�
 | [0007](development-rules/0007-nextjs-folders.md) | Next.js の部品は、アプリの言葉を知っているかで分ける | 決定 | [NEXT](../../rules/nextjs.md) |
 | [0008](development-rules/0008-checks-before-commit.md) | 軽い検査をコミットの前にも回し、道具はこのリポジトリから入れる | 決定 | [QA-14](../../rules/quality.md#qa-14)、[AGT-05](../../rules/agent.md#agt-05)、[tools/README.md](../../tools/README.md) |
 | [0009](development-rules/0009-sast-tools.md) | SAST は、公開なら CodeQL、非公開なら Lint で回す | 決定 | [QA-15](../../rules/quality.md#qa-15) |
-| [0010](development-rules/0010-plan-before-code.md) | どの変更も計画から始め、issue で管理する | 決定 | [ROLE-10〜ROLE-12](../../rules/roles.md#role-10)、[issue の型とラベル](../../templates/issues.md) |
+| [0010](development-rules/0010-plan-before-code.md) | どの変更も計画から始め、issue で管理する | 一部変更（0011） | [ROLE-10〜ROLE-12](../../rules/roles.md#role-10)、[issue の型とラベル](../../templates/issues.md) |
+| [0011](development-rules/0011-ask-before-planning.md) | 計画を立てるかは、最初に SilMo さんに聞いて決める | 決定 | [ROLE-10、ROLE-11](../../rules/roles.md#role-10)、[issue の型とラベル](../../templates/issues.md) |
