@@ -35,7 +35,7 @@ AI レビュー（silmo-yokohama/ai-review）は、[review-input/action.yml](../
 - まだタグに入っていない変更は、各リポジトリには効いていない
 - ai-review は、このリポジトリを checkout せず、action として呼ぶ。GitHub が action をこのリポジトリの中身ごと取り込むので、決まりの文書を読める。このリポジトリは公開しているので、呼ぶ側の公開・非公開によらず、Actions の Access の設定なしで呼べる
 - 公開のリポジトリでは、フォークに push したコミットも `silmo-yokohama/dev-guideline/review-input@SHA` の形で呼べてしまう。ai-review が SHA を変えるときは、その SHA にこのリポジトリの版のタグ（`v1.0.N`）が付いているかを確かめる（ai-review の [版の決まり](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#版の決まり)）
-- 取り込めないとき、文書が 1 つでも欠けているときは、ジョブが止まってレビューが出ない。最新のコミットへの AI レビューがないとマージの条件（[FLOW-11](../rules/workflow.md#flow-11)）がそろわないので、決まりを読めないまま OK が要らないと見なしてマージすることはない
+- 取り込めないとき、文書が 1 つでも欠けているときは、ジョブが止まってレビューが出ない。最新のコミットへの AI レビューも、省いた知らせもないと、マージの条件（[FLOW-11](../rules/workflow.md#flow-11)）がそろわない。知らせを残すのも同じジョブで、決まりを読めなければ動かない。だから、決まりを読めないまま OK が要らないと見なしてマージすることはない
 - 渡す文書を変えるときは、action の `files` の並びを直す
 - ai-review は、次の形に頼っている。変えるときは ai-review も合わせる
   - 出力の形: 文書ごとの見出しの行と、その前の空行・`---`・空行（ai-review の `scripts/guideline.mjs` が確かめる）

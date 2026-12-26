@@ -160,11 +160,11 @@
 
 - 強さ: 必須
 - 確かめ方: 作業する AI
-- 決まり: 変更は、大きさで入れ先を分ける。どちらの PR も、自動の検査と AI レビューを通す
+- 決まり: 変更は、大きさで入れ先を分ける。release へ出す PR も、main へ直接出す PR も、検査とレビューは同じ（[QA-01](quality.md#qa-01)、[FLOW-11](#flow-11)）
   - **大きい変更:** PR が何本かに分かれるもの、作り直し、SilMo さんにプレビューで見てもらう画面の変更。main から `release/v2` の形のブランチを切り、そこへ PR を出してためる
   - **小さい変更:** バグの直し、設定、文書、急ぎの直し。main へ直接 PR を出す
   - **main の取り込み:** release が長引く間は、main が変わるたびに取り込む。ぶつからなければ、PR なしで `gh api repos/{owner}/{name}/merges -f base=release/v2 -f head=main` を打つ。ぶつかったら PR で直し、squash ではなくマージのコミットで入れる。squash だと取り込んだ記録が残らず、同じ所でまたぶつかる
-  - **main へ入れる:** 仕上がってから PR を出す。中身がレビュー済みの PR と、ぶつかりのない取り込みだけなら、AI レビューは省かれる（[省く条件](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#release-から-main-の-pr-で省く条件)）。自動の検査は省かない。マージしたら、その release は消す
+  - **main へ入れる:** 仕上がってから PR を出す。中身が、AI レビューを通って squash で入った PR と、ぶつかりのない main の取り込みだけなら、AI レビューを省く。直接入れたものや、ぶつかりを直した取り込みがあれば、省かない。省けるかと、SilMo さんの OK が要るかは、機械が確かめて知らせに書く（[確かめ方](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#release-から-main-の-pr-で省く条件)）。マージしたら release は消し、同じ名前を使い回さない
 - 理由: 指摘を直すたびにデプロイが動くのと、同じ中身を 2 回レビューするのを避けるため
 - 出典: 決定記録 0012
 
