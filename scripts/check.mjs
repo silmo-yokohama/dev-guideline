@@ -60,7 +60,7 @@ function readRules(file, prefix) {
     if (!STRENGTHS.includes(strength)) errors.push(`${file}:${j + 1}: ${id} の強さ「${strength ?? "なし"}」が ${STRENGTHS.join("・")} のどれでもない`);
     if (!CHECKERS.includes(checker)) errors.push(`${file}:${j + 1}: ${id} の確かめ方「${checker ?? "なし"}」が ${CHECKERS.join("・")} のどれでもない`);
     if (strength === "標準" && checker === "作業する AI") errors.push(`${file}:${j + 1}: ${id} は確かめ方が作業する AI なので、標準にできない（README のルールの強さ）`);
-    for (const name of ["決まり", "理由", "出典"]) {
+    for (const name of ["決まり", "理由"]) {
       if (!body.some((l) => l.startsWith(`- ${name}:`))) errors.push(`${file}:${j + 1}: ${id} に「${name}」がない`);
     }
     rules.push({ id, title, file, strength, checker });

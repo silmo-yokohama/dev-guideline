@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative } from "node:path";
+import { join, matchesGlob, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { checkDocs } from "./check-docs.mjs";
@@ -65,6 +65,17 @@ test("ひな形の計画で、OK の前に始めると止める", () => {
 test("土台のファイルの一覧が、ひな形と ai-review から写すものにある", () => {
   const files = new Set([...walk(source).map((f) => relative(source, f)), ".github/workflows/ai-review.yml"]);
   assert.deepEqual(BASE.filter((f) => !files.has(f)), []);
+});
+
+// Vercel は、当たる決まりのどれかが true ならデプロイし、どれにも当たらないブランチもデプロイする
+test("ひな形の vercel.json は、main と release だけをデプロイする", () => {
+  const { deploymentEnabled } = JSON.parse(readFileSync(join(source, "vercel.json"), "utf8")).git;
+  const deploys = (branch) => {
+    const hits = Object.entries(deploymentEnabled).filter(([pattern]) => matchesGlob(branch, pattern));
+    return hits.length === 0 || hits.some(([, enabled]) => enabled);
+  };
+  for (const branch of ["main", "release/v2", "release/2026-spring"]) assert.ok(deploys(branch), branch);
+  for (const branch of ["fix", "feat/x", "claude/a-b", "dependabot/npm_and_yarn/next-16.5.2", "feat/release/x"]) assert.ok(!deploys(branch), branch);
 });
 
 test("計画の状態の言葉が、ひな形の説明と同じ", () => {

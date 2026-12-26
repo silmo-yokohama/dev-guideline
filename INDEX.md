@@ -55,6 +55,8 @@
 | [FLOW-11](rules/workflow.md#flow-11) | 必須 | 作業する AI | マージの条件 |
 | [FLOW-12](rules/workflow.md#flow-12) | 必須 | 作業する AI | Dependabot の PR の流れ |
 | [FLOW-13](rules/workflow.md#flow-13) | 標準 | AI レビュー | 大きい版上げを止める部品 |
+| [FLOW-14](rules/workflow.md#flow-14) | 必須 | 作業する AI | 大きい変更は release にためる |
+| [FLOW-15](rules/workflow.md#flow-15) | 標準 | AI レビュー | デプロイは main と release だけ |
 
 ## [AGT 作業する AI の決まり](rules/agent.md)
 
