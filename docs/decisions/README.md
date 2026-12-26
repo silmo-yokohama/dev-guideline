@@ -23,3 +23,4 @@ ai-review にいたころの決定記録（0001〜0007）は、ai-review の [�
 | [0009](development-rules/0009-sast-tools.md) | SAST は、公開なら CodeQL、非公開なら Lint で回す | 決定 | [QA-15](../../rules/quality.md#qa-15) |
 | [0010](development-rules/0010-plan-before-code.md) | どの変更も計画から始め、issue で管理する | 一部変更（0011） | [ROLE-10〜ROLE-12](../../rules/roles.md#role-10)、[issue の型とラベル](../../templates/issues.md) |
 | [0011](development-rules/0011-ask-before-planning.md) | 計画を立てるかは、最初に SilMo さんに聞いて決める | 決定 | [ROLE-10、ROLE-11](../../rules/roles.md#role-10)、[issue の型とラベル](../../templates/issues.md) |
+| [0012](development-rules/0012-release-branches.md) | 大きい変更は release にため、デプロイを main と release だけに絞る | 決定 | [FLOW-14、FLOW-15](../../rules/workflow.md#flow-14)、[APV-01](../../rules/approval.md#apv-01) |

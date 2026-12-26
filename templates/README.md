@@ -4,8 +4,6 @@
 
 ## 始め方
 
-始める前に、AI レビューが読む dev-guideline の版（ai-review の [review.yml](https://github.com/silmo-yokohama/ai-review/blob/v1/.github/workflows/review.yml)）を見る。v1.0.13 か、それより新しければよい。前の版だと、PR に計画の欄がないことを間違いと見なす。
-
 先に [ROLE-10](../rules/roles.md#role-10) と [ROLE-11](../rules/roles.md#role-11) のとおり、プランニングするかを聞く。するなら、下の手順の全部が計画の T1（土台）に当たる。計画の文書も土台の PR に入れ、先に [ラベル](issues.md#ラベル) を作る。しないなら、下の手順を、機能のコードより先に済ませる。
 
 1. アプリを作る（Next.js なら `create-next-app`）。`.nvmrc` に Node.js の版を書く
@@ -68,6 +66,7 @@ rg -n --hidden -g '!.git' -g '!node_modules' -g '*.md' '<!--' .
 | `.github/dependabot.yml`、`.npmrc` | 部品の更新と取り込みの守り |
 | [.github/pull_request_template.md](project/.github/pull_request_template.md) | PR の型 |
 | `eslint.config.mjs` | Next.js の ESLint の設定。Next.js を使わないなら書き換える |
+| `vercel.json` | デプロイを main と release だけに絞る設定（[FLOW-15](../rules/workflow.md#flow-15)）。もうあれば、`git` の所だけを足す。Vercel を使わないなら消す |
 
 ## 検査の道具
 
