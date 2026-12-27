@@ -68,19 +68,19 @@ function readRules(file, prefix) {
   return rules;
 }
 
-/** INDEX.md の中身を作る */
+/** INDEX.md の中身を作る。AI レビューに渡す全文に入るので、ルールごとのリンクは付けず、目印の付け方だけを頭に書く */
 function buildIndex(all) {
   const out = [
     "# ルールの一覧",
     "",
-    "全部のルールの ID、強さ、確かめ方、題。`node scripts/check.mjs --write` で作るので、手で直さない。強さと確かめ方の意味は [README](README.md#ルールの形) にある。",
+    "全部のルールの ID、強さ、確かめ方、題。`node scripts/check.mjs --write` で作るので、手で直さない。強さと確かめ方の意味は [README](README.md#ルールの形) にある。ルールへは、下の文書の名前に、ID を小文字にした目印を付けて飛ぶ（例: `rules/agent.md#agt-03`）。",
     "",
   ];
   for (const [file, prefix] of RULE_FILES) {
     const title = readFileSync(join(root, file), "utf8").match(/^# (.+)$/m)?.[1] ?? prefix;
     out.push(`## [${title}](${file})`, "", "| ID | 強さ | 確かめ方 | 題 |", "| --- | --- | --- | --- |");
     for (const r of all.filter((r) => r.file === file)) {
-      out.push(`| [${r.id}](${file}#${r.id.toLowerCase()}) | ${r.strength} | ${r.checker} | ${r.title} |`);
+      out.push(`| ${r.id} | ${r.strength} | ${r.checker} | ${r.title} |`);
     }
     out.push("");
   }
