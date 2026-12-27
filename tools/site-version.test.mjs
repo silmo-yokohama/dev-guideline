@@ -57,6 +57,9 @@ function stepScript(file, name) {
   return lines.slice(at + 1, end === -1 ? undefined : end).join("\n");
 }
 
+/** action.yml から、名前の付いたステップの if を抜き出す */
+const stepIf = (file, name) => readFileSync(file, "utf8").match(new RegExp(`^    - name: ${name}\n      if: (.+)$`, "m"))?.[1];
+
 /** ステップを、GitHub Actions と同じ bash の動かし方で動かす */
 function runStep(file, name, env) {
   const { status, stdout, stderr } = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", stepScript(file, name)], {
@@ -196,6 +199,10 @@ test("PR の検査: 題の形を確かめる", () => {
   assert.ok(!existsSync(join(repo, "hacked")));
 });
 
+test("PR の検査: Dependabot の PR では、題を見ない", () => {
+  assert.equal(stepIf(CHECK, "題と更新履歴の番号"), "github.event.pull_request.user.login != 'dependabot[bot]'");
+});
+
 test("PR の検査: 更新履歴に足した番号を確かめる。場所の書き間違いは知らせる", () => {
   merge("Merge", { [CHANGELOG]: [entry("2.0.2"), entry("2.0.1")] });
   assert.equal(check("fix: 直す", { changelog: CHANGELOG }).status, 0);
@@ -230,6 +237,8 @@ test("既定のブランチが main でなくても使える", () => {
   merge("Merge");
   assert.equal(check("fix: 直す", { base: "master" }).status, 0);
   assert.equal(run("next", "feat: 足す", "--base", "origin/master").output, "2.1.0");
+  git("symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/master");
+  assert.equal(run("next", "feat: 足す").output, "2.1.0");
 });
 
 for (const args of [["next"], ["note"], ["other"], ["next", "fix: 直す", "--unknown"], []]) {

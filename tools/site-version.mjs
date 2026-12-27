@@ -2,7 +2,7 @@
 // 仕様: release/README.md
 // 最後に出した版のタグから今のコミットまでを読み、次の版とリリースノートを決める。タグとリリースは作らない。
 // 前の公開が失敗していても、その分のコミットは次の版に入る
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { changelogProblem } from "./lib/changelog.mjs";
@@ -14,7 +14,7 @@ const USAGE = `使い方:
   site-version note {ファイル}    まだ出していない分のタグの名前を出し、本文をファイルに書く。なければ何も出さない
   site-version verify             まだ出していない分で、更新履歴の番号を確かめる
 引数:
-  --base {ブランチ}       next と check で、PR を入れる先。書かなければ origin/main
+  --base {ブランチ}       next と check で、PR を入れる先。書かなければ、既定のブランチ（origin/HEAD。なければ origin/main）
   --changelog {ファイル}  サイトの更新履歴の JSON。書かなければ番号を見ない`;
 
 /** @param {string[]} args */
@@ -32,7 +32,7 @@ function readArgs() {
   try {
     const { values, positionals } = parseArgs({
       allowPositionals: true,
-      options: { base: { type: "string", default: "origin/main" }, changelog: { type: "string", default: "" } },
+      options: { base: { type: "string", default: "" }, changelog: { type: "string", default: "" } },
     });
     return { ...values, command: positionals[0], value: positionals[1] };
   } catch {
@@ -40,7 +40,7 @@ function readArgs() {
   }
 }
 
-const { command, value, base, changelog } = readArgs();
+const { command, value, base: givenBase, changelog } = readArgs();
 const needsValue = ["next", "check", "note"].includes(command);
 if (!(needsValue && value) && command !== "verify") {
   console.error(USAGE);
@@ -51,6 +51,13 @@ if (!(needsValue && value) && command !== "verify") {
 if (git("rev-parse", "--is-shallow-repository").trim() === "true") {
   report(["履歴が途中までしかない。全部の履歴とタグを取ってから動かす（git fetch --unshallow --tags）"]);
   process.exit(1);
+}
+
+/** PR を入れる先。手元で書かなければ、GitHub の既定のブランチ */
+function targetBranch() {
+  if (givenBase) return givenBase;
+  const { status, stdout } = spawnSync("git", ["symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD"], { encoding: "utf8" });
+  return status === 0 ? stdout.trim() : "origin/main";
 }
 
 const latest = latestVersion(git("tag", "--list").split("\n"));
@@ -75,7 +82,7 @@ function unreleasedCommits(tip) {
 }
 
 /** その題の PR を入れると出る版。公開に失敗してたまった分があれば、一緒に出る @param {string} title */
-const versionAfterMerge = (title) => nextVersion(latest, [title, ...unreleasedCommits(base).map((commit) => commit.title)]);
+const versionAfterMerge = (title) => nextVersion(latest, [title, ...unreleasedCommits(targetBranch()).map((commit) => commit.title)]);
 
 /** @param {string} version */
 function checkChangelog(version) {

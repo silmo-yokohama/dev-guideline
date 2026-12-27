@@ -90,7 +90,7 @@ npm install --save-dev --save-exact textlint@{版} textlint-rule-preset-ai-writi
 
 非公開のリポジトリは、`eslint-plugin-security` も足す。
 
-`version` は、`package.json` と lock（先頭と `packages` の `""`）から消す。版の正本は Git のタグにする（[版の決め方](../release/README.md#版の決め方)）。`scripts` は次の形にする。検査の並びは `check` が正本（[QA-03](../rules/quality.md#qa-03)）。
+`package.json` に `version` は書かない（消し方は [入れ方](../release/README.md#入れ方) の 3）。`scripts` は次の形にする。検査の並びは `check` が正本（[QA-03](../rules/quality.md#qa-03)）。
 
 ```json
 {

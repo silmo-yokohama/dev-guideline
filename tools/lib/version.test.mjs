@@ -1,7 +1,8 @@
 // 仕様: release/README.md#版の決め方
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { firstReleaseNote, isValidTitle, latestVersion, nextVersion, releaseNote } from "./version.mjs";
+import { firstReleaseNote, isValidTitle, latestVersion, nextVersion, releaseNote, TITLE_TYPES } from "./version.mjs";
 
 for (const [title, prTitle, expected] of [
   ["大規模な修正は、大きい版", "feat!: 画面を全部作り直す", "3.0.0"],
@@ -45,6 +46,12 @@ for (const [title, expected] of [
 ]) {
   test(`題「${title}」の形は ${expected}`, () => assert.equal(isValidTitle(title), expected));
 }
+
+test("題の種類は、FLOW-03 のブランチの種類に build を足したもの", () => {
+  const rules = readFileSync(new URL("../../rules/workflow.md", import.meta.url), "utf8");
+  const names = rules.slice(rules.indexOf("### FLOW-03")).match(/種類は (`.+?)。`release` は/)[1];
+  assert.deepEqual([...TITLE_TYPES].sort(), [...[...names.matchAll(/`([a-z]+)`/g)].map((m) => m[1]), "build"].sort());
+});
 
 test("タグは数の大きさで比べ、版の形でないものは数えない", () => {
   assert.equal(latestVersion(["v2.0.9", "v2.0.10", "v10", "v3.0.0-beta", "deploy", ""]), "2.0.10");
