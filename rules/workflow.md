@@ -103,12 +103,7 @@
 - 強さ: 必須
 - 確かめ方: 作業する AI
 - 決まり: squash でマージする（main を取り込む PR だけは [FLOW-14](#flow-14)）。main のコミットは、題を「PR のタイトル (#番号)」にし、本文に PR のコミットの題を箇条書きで並べる。GitHub の既定のメッセージはこの形にならないので、マージするときに書き直す。PR のタイトルは日本語の 1 行にしておく
-  - API でマージするときは、題を `commit_title` に、本文を `commit_message` に入れる
-
-    ```bash
-    gh api -X PUT repos/{owner}/{name}/pulls/{番号}/merge -f merge_method=squash -f sha={head の sha} -f commit_title='{題}' -F commit_message=@{本文のファイル}
-    ```
-
+  - API でマージするときは、題を `commit_title` に、本文を `commit_message` に入れる（[FLOW-11](#flow-11) の道具は、この形で入れる）
   - 画面でマージするときは、確定の前に題と本文を書き直す
   - マージしたブランチは消す。自動で消えるようにし、残ったものは AI が消す。マージのあとに動いたもの、開いている PR が使うもの、残すと決めたものは消さない
 - 理由: main の履歴を、PR 1 つにつき 1 コミットの読める形にするため

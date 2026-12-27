@@ -26,4 +26,4 @@ ai-review にいたころの決定記録（0001〜0007）は、ai-review の [�
 | [0012](development-rules/0012-release-branches.md) | 大きい変更は release にため、デプロイを main と release だけに絞る | 決定 | [FLOW-14、FLOW-15](../../rules/workflow.md#flow-14)、[APV-01](../../rules/approval.md#apv-01) |
 | [0013](development-rules/0013-version-and-release-notes.md) | main が変わるたびに版を上げ、リリースノートに残す | 決定 | [FLOW-16、FLOW-17](../../rules/workflow.md#flow-16) |
 | [0014](development-rules/0014-shared-release-action.md) | 版とリリースノートを出す仕組みを、共通の部品として呼ぶ | 決定 | [release/](../../release/README.md) |
-| [0015](development-rules/0015-who-operates.md) | 取り返しのつく操作は AI がする | 決定 | [ROLE-02](../../rules/roles.md#role-02)、[AGT-02](../../rules/agent.md#agt-02) |
+| [0015](development-rules/0015-who-operates.md) | 取り返しのつく操作は AI がする | 決定 | [ROLE-02、ROLE-04](../../rules/roles.md#role-02)、[AGT-02](../../rules/agent.md#agt-02)、[APV-05](../../rules/approval.md#apv-05)、[FLOW-10、FLOW-11](../../rules/workflow.md#flow-10) |
