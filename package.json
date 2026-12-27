@@ -6,7 +6,8 @@
   "type": "module",
   "bin": {
     "check-docs": "tools/check-docs.mjs",
-    "lint-text": "tools/lint-text.mjs"
+    "lint-text": "tools/lint-text.mjs",
+    "site-version": "tools/site-version.mjs"
   },
   "exports": {
     "./eslint-next": "./tools/eslint-next.mjs"

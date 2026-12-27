@@ -1,0 +1,25 @@
+# 仕様: docs/development/workflow.md#版とリリースノート
+# PR の題の形と、更新履歴に足した番号を確かめる。中身は共通の部品にある
+name: Version
+
+on:
+  pull_request:
+    # release にためる PR では見ない。版は、release を main に入れる PR の題で決まるため
+    branches: [main]
+    # 題だけを直したときにも動かす。やり直し（Re-run）では、前の題のまま確かめてしまう
+    types: [opened, reopened, synchronize, edited]
+
+# 前の実行は止めない。題や本文を直すたびに、同じコミットに「中止」の印が残るため
+permissions: {}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: silmo-yokohama/dev-guideline/release/check@{SHA} # {版。例: v1.0.16}
+        # release.yml と同じ。更新履歴の画面がなければ消す
+        with:
+          changelog: "{更新履歴の JSON の場所}"

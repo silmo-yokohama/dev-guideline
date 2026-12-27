@@ -18,7 +18,7 @@
 書き換え忘れは、次の 2 つで探す。
 
 ```bash
-rg -n --hidden -g '!.git' -g '!node_modules' '\{[^}$]*[ぁ-んァ-ヶ一-龠…][^}]*\}|`\{' -g '*.md' .
+rg -n --hidden -g '!.git' -g '!node_modules' '\{[^}$]*[ぁ-んァ-ヶ一-龠…][^}]*\}|`\{|@\{SHA\}' -g '*.md' -g '*.yml' .
 rg -n --hidden -g '!.git' -g '!node_modules' -g '*.md' '<!--' .
 ```
 
@@ -63,6 +63,7 @@ rg -n --hidden -g '!.git' -g '!node_modules' -g '*.md' '<!--' .
 | `.claude/settings.json` | 秘密のファイルを AI に読ませない設定（[AGT-01](../rules/agent.md#agt-01)） |
 | `.githooks/pre-commit` | コミットの前の検査 |
 | `.github/workflows/ci.yml` | CI の検査 |
+| `.github/workflows/release.yml`、`version.yml` | 版とリリースノートを自動で出す（[release/](../release/README.md)）。`{SHA}` と `{版}` は、下の [検査の道具](#検査の道具) で入れるものと同じにする |
 | `.github/dependabot.yml`、`.npmrc` | 部品の更新と取り込みの守り |
 | [.github/pull_request_template.md](project/.github/pull_request_template.md) | PR の型 |
 | `eslint.config.mjs` | Next.js の ESLint の設定。Next.js を使わないなら書き換える |
@@ -89,7 +90,7 @@ npm install --save-dev --save-exact textlint@{版} textlint-rule-preset-ai-writi
 
 非公開のリポジトリは、`eslint-plugin-security` も足す。
 
-`package.json` の `scripts` は次の形にする。検査の並びは `check` が正本（[QA-03](../rules/quality.md#qa-03)）。
+`version` は、`package.json` と lock（先頭と `packages` の `""`）から消す。版の正本は Git のタグにする（[版の決め方](../release/README.md#版の決め方)）。`scripts` は次の形にする。検査の並びは `check` が正本（[QA-03](../rules/quality.md#qa-03)）。
 
 ```json
 {

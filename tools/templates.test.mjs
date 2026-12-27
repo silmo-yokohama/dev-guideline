@@ -1,7 +1,7 @@
 // 仕様: docs/maintaining.md#このリポジトリを変えるとき
 // ひな形と、各リポジトリが使う道具が食い違っていないかを確かめる
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, matchesGlob, relative } from "node:path";
 import { test } from "node:test";
@@ -76,6 +76,13 @@ test("ひな形の vercel.json は、main と release だけをデプロイす�
   };
   for (const branch of ["main", "release/v2", "release/2026-spring"]) assert.ok(deploys(branch), branch);
   for (const branch of ["fix", "feat/x", "claude/a-b", "dependabot/npm_and_yarn/next-16.5.2", "feat/release/x"]) assert.ok(!deploys(branch), branch);
+});
+
+test("ひな形のワークフローが呼ぶ release/ の部品が、このリポジトリにある", () => {
+  for (const name of ["release.yml", "version.yml"]) {
+    const [, path] = readFileSync(join(source, ".github/workflows", name), "utf8").match(/uses: silmo-yokohama\/dev-guideline\/(\S+)@\{SHA\} #/);
+    assert.ok(existsSync(fileURLToPath(new URL(`../${path}/action.yml`, import.meta.url))), path);
+  }
 });
 
 test("計画の状態の言葉が、ひな形の説明と同じ", () => {

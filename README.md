@@ -1,6 +1,6 @@
 # dev-guideline
 
-SilMo さんの開発リポジトリが共通で守る決まりの正本。各リポジトリは写さず、文書は版のタグで、道具（npm の部品）はコミットの SHA で指す（[DEP-01](rules/supply-chain.md#dep-01)）。各リポジトリには、技術で違うところ（検査のコマンド、データベースの変更の手順、部品の名前など）と、そのリポジトリだけの決まりだけを置く。
+SilMo さんの開発リポジトリが共通で守る決まりの正本。各リポジトリは写さず、文書は版のタグで、道具（npm と Actions の部品）はコミットの SHA で指す（[DEP-01](rules/supply-chain.md#dep-01)）。各リポジトリには、技術で違うところ（検査のコマンド、データベースの変更の手順、部品の名前など）と、そのリポジトリだけの決まりだけを置く。
 
 infra（silmo-yokohama/infra）は性質が違うので、この決まりを使わず、自分のリポジトリに個別の決まりを持つ。
 
@@ -36,6 +36,7 @@ infra（silmo-yokohama/infra）は性質が違うので、この決まりを使�
 - [docs/maintaining.md](docs/maintaining.md): このリポジトリを変えるときの決まりと、AI レビューへの渡し方
 - [CHANGELOG.md](CHANGELOG.md): 版ごとに、足した、変えた、やめたルールの ID
 - [templates/](templates/README.md): 新しいプロジェクトのひな形（文書の型と検査の一式）
+- [release/](release/README.md): 版とリリースノートを自動で出す、GitHub Actions の部品
 - [tools/](tools/README.md): 各リポジトリが文書を確かめるときに入れて使う道具
 - AI レビューの指摘への応え方（[指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md)）は ai-review にある
 

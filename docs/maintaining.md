@@ -8,6 +8,7 @@
 - ルールを足す、変えるときは、同じ PR で [INDEX.md](../INDEX.md)、[CHANGELOG.md](../CHANGELOG.md)、要れば [対応表](../mappings/ds-930.md) も直す
 - INDEX.md は手で書かず、`node scripts/check.mjs --write` で作る。`node scripts/check.mjs` は、ID の重複と形、強さと確かめ方の値、INDEX.md との食い違い、AI レビューに渡す文書の抜けと大きさ、切れたリンクを確かめる。PR ごとに CI でも回る。Node の標準だけで動き、部品は入れない
 - [tools/](../tools/README.md) を変えるときは、隣のテストも直す。ひな形と道具が食い違わないかも、ここで確かめる
+- [release/](../release/README.md) は、各リポジトリの公開の権限で動く。変えるときは [tools/site-version.test.mjs](../tools/site-version.test.mjs) も直す。CI は、公開しない形（`dry-run`）で action を本当に呼び、GitHub Actions の上で動くかも確かめる
 - 文章は [textlint](https://github.com/textlint/textlint) で確かめる。技術文書の決まりの束（ja-technical-writing）と、AI が書いたような言い回しを見つける束（ai-writing）を使う。設定は [.textlintrc.json](../.textlintrc.json) にある。1 文 100 字まで、読点は 1 文に 3 つまで、同じ助詞を 1 文で重ねない、など。直せない名前は設定の `allow` に足す。文末の句点を求める決まりだけは外す。設計書の `仕様: SCR-dishes` のような、文でない行も止めるため
 - Markdown の形は [markdownlint](https://github.com/DavidAnson/markdownlint-cli2) で確かめる。日本語の文書に合わないルール（1 行の長さ、HTML、表の列のそろえ方、見出しの段）は [.markdownlint-cli2.jsonc](../.markdownlint-cli2.jsonc) で外し、理由も書いてある
 - 下書きでない PR は、ai-review の AI レビューが動く（[.github/workflows/ai-review.yml](../.github/workflows/ai-review.yml)）。このリポジトリだけの観点は [.github/ai-review.md](../.github/ai-review.md)、担当と OK の一覧は [.github/ai-review-rules.yml](../.github/ai-review-rules.yml) にある
