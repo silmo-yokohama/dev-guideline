@@ -1,0 +1,50 @@
+# 仕様: release/README.md
+# main が変わったあとに呼び、次の版のタグとリリースノートを公開する。
+# 呼ぶ側のジョブには contents: write が要る。タグとリリースのほかに、ブランチへの push もできる権限なので、
+# 部品は入れず、版を決めるスクリプトにはトークンを渡さない。トークンを使うのは、最後に gh で公開する所だけ
+name: site release
+description: 前の版のあとに main に入った変更から、次の版のタグとリリースノートを公開する
+
+inputs:
+  changelog:
+    description: サイトの更新履歴の JSON の場所。更新履歴の画面がなければ書かない
+    default: ""
+  dry-run:
+    description: true なら、決めた版と本文をログに出すだけで、公開しない
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    # 履歴とタグが欠けると版をまちがえるので、呼ぶ側に任せず、ここで全部取る
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+    # もう出した版に入っているコミットなら、タグは空になり、公開は動かない
+    - name: 次の版のタグと本文を決める
+      id: note
+      shell: bash
+      run: |
+        tag="$(node "${GITHUB_ACTION_PATH}/../tools/site-version.mjs" note "${RUNNER_TEMP}/note.md")"
+        echo "次の版: ${tag:-なし}"
+        if [ -n "${tag}" ]; then
+          cat "${RUNNER_TEMP}/note.md"
+        fi
+        echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
+    - name: タグとリリースノートを公開する
+      if: steps.note.outputs.tag && inputs.dry-run != 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        TAG: ${{ steps.note.outputs.tag }}
+      run: |
+        gh release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
+          --title "${TAG}" --notes-file "${RUNNER_TEMP}/note.md"
+    # 番号がずれていても記録は残すので、公開したあとに見る。手元の履歴に今のタグはまだないので、同じ版で比べられる
+    - name: サイトの更新履歴の番号を確かめる
+      if: inputs.changelog
+      shell: bash
+      env:
+        CHANGELOG: ${{ inputs.changelog }}
+      run: node "${GITHUB_ACTION_PATH}/../tools/site-version.mjs" verify --changelog "${CHANGELOG}"

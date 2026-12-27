@@ -24,3 +24,19 @@ jobs:
       - run: npm ci --ignore-scripts
       # 検査の並びは package.json の check が正本。ここに 1 つずつ書き写さない（QA-03）
       - run: npm run check
+
+  # release/ の action が GitHub Actions の上で動くかを、公開しない形で確かめる。中の決まりは npm run check のテストが見る
+  release-action:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./release/check
+        with:
+          title: "chore: action が動くかを確かめる"
+      - uses: ./release
+        with:
+          dry-run: "true"

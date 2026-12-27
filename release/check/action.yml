@@ -1,0 +1,31 @@
+# 仕様: release/README.md
+# main へ出す PR で呼び、題の形と、サイトの更新履歴に足した番号を確かめる。読むだけなので、呼ぶ側のジョブは contents: read でよい
+name: site release check
+description: PR の題の形と、サイトの更新履歴に足した番号を確かめる
+
+inputs:
+  changelog:
+    description: サイトの更新履歴の JSON の場所。更新履歴の画面がなければ書かない
+    default: ""
+  title:
+    description: 確かめる題。書かなければ、その PR の題
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # main にたまった分と、最後に出した版のタグを読むため
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+    # Dependabot の題は、リポジトリの設定と履歴しだいで種類が付かない。付かなくても小さい版になるので、題を見ない
+    - name: 題と更新履歴の番号
+      if: github.event.pull_request.user.login != 'dependabot[bot]'
+      shell: bash
+      env:
+        # 題は誰でも書けるので、コマンドに埋め込まず、環境変数で渡す
+        PR_TITLE: ${{ inputs.title || github.event.pull_request.title }}
+        BASE_REF: ${{ github.base_ref }}
+        CHANGELOG: ${{ inputs.changelog }}
+      run: node "${GITHUB_ACTION_PATH}/../../tools/site-version.mjs" check --base "origin/${BASE_REF}" --changelog "${CHANGELOG}" -- "${PR_TITLE}"
