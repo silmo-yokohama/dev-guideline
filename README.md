@@ -20,7 +20,7 @@ infra（silmo-yokohama/infra）は性質が違うので、この決まりを使�
 | --- | --- | --- |
 | [rules/roles.md](rules/roles.md) | ROLE | 役割と決定権。SilMo さん、作業する AI、AI レビューがそれぞれ何を決めるか |
 | [rules/approval.md](rules/approval.md) | APV | SilMo さんの OK が要る範囲と、OK の頼み方 |
-| [rules/workflow.md](rules/workflow.md) | FLOW | ブランチ、コミット、PR、マージの流れ、部品の更新の PR の扱い |
+| [rules/workflow.md](rules/workflow.md) | FLOW | ブランチ、コミット、PR、マージの流れ、部品の更新の PR、版とリリース |
 | [rules/agent.md](rules/agent.md) | AGT | 作業する AI の決まり（権限、テスト、止まる条件） |
 | [rules/secrets.md](rules/secrets.md) | SEC | 秘密と個人的なこと |
 | [rules/supply-chain.md](rules/supply-chain.md) | DEP | 部品の取り込みの守り |
