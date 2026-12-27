@@ -1,4 +1,4 @@
-// 仕様: release/README.md#版の決め方
+// 仕様: release/README.md#版の決め方, release/README.md#リリースノートの形
 // PR の題から次の版を決め、main に入ったコミットからリリースノートの本文を作る
 
 /**

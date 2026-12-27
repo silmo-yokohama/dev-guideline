@@ -1,4 +1,4 @@
-// 仕様: release/README.md#版の決め方
+// 仕様: release/README.md#版の決め方, release/README.md#リリースノートの形
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
