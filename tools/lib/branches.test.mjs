@@ -45,6 +45,17 @@ test("main にないコミットがあり、PR もないブランチは残す", 
   assert.deepEqual(names([branch("memo")]), []);
 });
 
+test("名前と先頭の SHA を指したものは、条件に当たらなくても消す。先頭が違えば残す", () => {
+  const input = { branches: [branch("trial"), branch("other")], pulls: [], defaultBranch: "main", keep: [], now: NOW };
+  assert.deepEqual(finishedBranches({ ...input, drop: ["trial@aaa", "other@bbb"] }), [{ name: "trial", sha: "aaa", reason: "名前を指して消す" }]);
+});
+
+test("既定のブランチ、keep に書いたもの、開いている PR のものは、名前を指しても残す", () => {
+  const branches = [branch("main"), branch("feat/keep"), branch("feat/open")];
+  const pulls = [pull("feat/open", { open: true, merged: false })];
+  assert.deepEqual(finishedBranches({ branches, pulls, defaultBranch: "main", keep: ["feat/keep"], drop: branches.map(({ name }) => `${name}@aaa`), now: NOW }), []);
+});
+
 test("既定のブランチと、keep に書いたものは残す", () => {
   const branches = [branch("main", { contained: true }), branch("feat/keep")];
   assert.deepEqual(names(branches, [pull("main", { base: "release/v2" }), pull("feat/keep")], ["feat/keep"]), []);

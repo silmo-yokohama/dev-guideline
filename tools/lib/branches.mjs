@@ -16,15 +16,19 @@ const isRelease = (/** @type {string} */ name) => name.startsWith("release/");
 
 /**
  * 使い終わったブランチと、その理由
- * @param {{ branches: Branch[], pulls: Pull[], defaultBranch: string, keep: string[], now: number }} input now と committedAt は秒
+ * @param {{ branches: Branch[], pulls: Pull[], defaultBranch: string, keep: string[], drop?: string[], now: number }} input
+ *   now と committedAt は秒。drop は「名前@先頭の SHA」。人が決めて消すもの
  * @returns {{ name: string, sha: string, reason: string }[]}
  */
-export function finishedBranches({ branches, pulls, defaultBranch, keep, now }) {
+export function finishedBranches({ branches, pulls, defaultBranch, keep, drop = [], now }) {
   const own = pulls.filter((pull) => pull.sameRepo);
   const inUse = new Set([defaultBranch, ...keep, ...pulls.filter((pull) => pull.open).map((pull) => pull.base), ...own.filter((pull) => pull.open).map((pull) => pull.head)]);
 
+  const chosen = new Set(drop);
+
   /** @param {Branch} branch */
   const reasonFor = ({ name, sha, committedAt, contained }) => {
+    if (chosen.has(`${name}@${sha}`)) return "名前を指して消す";
     // 先頭のコミットまで比べる。マージのあとに足したコミットは、どこにも入っていないため
     const closed = own.filter((pull) => !pull.open && pull.head === name && pull.headSha === sha);
     const merged = closed.find((pull) => pull.merged);

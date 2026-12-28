@@ -5,6 +5,12 @@ name: Branches
 on:
   pull_request:
     types: [closed]
+  # 条件に当たらないものを、OK をもらって消すとき
+  workflow_dispatch:
+    inputs:
+      drop:
+        description: 消すブランチ。「名前@先頭の SHA」を空白で区切る
+        required: true
 
 permissions: {}
 
@@ -16,7 +22,7 @@ concurrency:
 jobs:
   clean:
     # フォークからの PR では、書き込みの権限が渡らないので動かさない。その分も次の実行が消す
-    if: github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name == 'workflow_dispatch' || (github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -26,6 +32,7 @@ jobs:
       pull-requests: read
     steps:
       - uses: silmo-yokohama/dev-guideline/branches@{SHA} # {版。例: v1.0.19}
-        # 使い終わっていても残すブランチがあれば、名前を空白で区切って書く。なければ消す
         with:
+          drop: ${{ inputs.drop }}
+          # 使い終わっていても残すブランチがあれば、名前を空白で区切って書く。なければ消す
           keep: "{残すブランチの名前}"

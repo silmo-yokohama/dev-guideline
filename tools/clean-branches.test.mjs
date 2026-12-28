@@ -51,12 +51,12 @@ const pull = (number, head, sha, over = {}) => ({
 
 const pages = (...list) => list.forEach((pulls, at) => writeFileSync(join(temp, `page${at + 1}.json`), JSON.stringify(pulls)));
 
-function run({ keep = "", dryRun = "false", move = "" } = {}) {
+function run({ keep = "", drop = "", dryRun = "false", move = "" } = {}) {
   const lines = readFileSync(ACTION, "utf8").split("\n");
   const script = lines.slice(lines.indexOf("      run: |") + 1).join("\n");
   const { status, stdout, stderr } = spawnSync("bash", ["--noprofile", "--norc", "-eo", "pipefail", "-c", script], {
     encoding: "utf8",
-    env: { ...process.env, PATH: `${join(temp, "bin")}${delimiter}${process.env.PATH}`, GITHUB_ACTION_PATH: dirname(ACTION), GITHUB_REPOSITORY: "o/r", GITHUB_SERVER_URL: pathToFileURL(temp).href, GITHUB_STEP_SUMMARY: join(temp, "summary.md"), GH_TOKEN: "x", KEEP: keep, DRY_RUN: dryRun, MOVE: move, TEMP_DIR: temp },
+    env: { ...process.env, PATH: `${join(temp, "bin")}${delimiter}${process.env.PATH}`, GITHUB_ACTION_PATH: dirname(ACTION), GITHUB_REPOSITORY: "o/r", GITHUB_SERVER_URL: pathToFileURL(temp).href, GITHUB_STEP_SUMMARY: join(temp, "summary.md"), GH_TOKEN: "x", KEEP: keep, DROP: drop, DRY_RUN: dryRun, MOVE: move, TEMP_DIR: temp },
   });
   return { status, output: stdout, error: stderr };
 }
@@ -119,6 +119,24 @@ test("keep は、空白と改行のどちらで区切ってもよい", () => {
   pages(pulls);
   assert.equal(run({ keep: "a b\n" }).status, 0);
   assert.deepEqual(branches(), ["a", "b", "main"]);
+});
+
+test("名前を指したものを消し、指したのに消さないものがあれば失敗にする", () => {
+  const [trial, moved] = [branch("trial"), branch("moved")];
+  pages([]);
+  assert.equal(run({ drop: `trial@${trial}` }).status, 0);
+  assert.deepEqual(branches(), ["main", "moved"]);
+  const { status, error } = run({ drop: `moved@${"0".repeat(40)}` });
+  assert.equal(status, 1);
+  assert.match(error, /::error::moved@0+ は、ないか、先頭が動いたか/);
+  assert.equal(git("rev-parse", "moved"), moved);
+});
+
+test("drop に名前だけや短い SHA を渡したら、何も消さずに止まる", () => {
+  const sha = branch("trial");
+  pages([]);
+  for (const drop of ["trial", `trial@${sha.slice(0, 7)}`]) assert.equal(run({ drop }).status, 1);
+  assert.deepEqual(branches(), ["main", "trial"]);
 });
 
 test("PR が 1 ページに収まらなくても、最後まで読む", () => {

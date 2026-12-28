@@ -13,7 +13,8 @@ const USAGE = `使い方:
   clean-branches {持ち主/リポジトリ}  使い終わったブランチを消す
 引数:
   --dry-run        消さずに、一覧だけを出す
-  --keep {名前}    残すブランチ。いくつもあれば、空白で区切って引用符で囲む`;
+  --keep {名前}    残すブランチ。いくつもあれば、空白で区切って引用符で囲む
+  --drop {名前@SHA} 条件に当たらなくても消すブランチ。先頭がその SHA のときだけ消す。区切り方は --keep と同じ`;
 
 const MAX_BUFFER = 256 * 1024 * 1024;
 const PAGE = 100;
@@ -24,17 +25,21 @@ function readArgs() {
   try {
     const { values, positionals } = parseArgs({
       allowPositionals: true,
-      options: { "dry-run": { type: "boolean", default: false }, keep: { type: "string", default: "" } },
+      options: { "dry-run": { type: "boolean", default: false }, keep: { type: "string", default: "" }, drop: { type: "string", default: "" } },
     });
+    const names = (/** @type {string} */ text) => text.split(/\s+/).filter(Boolean);
+    const drop = names(values.drop);
+    // 短い SHA や名前だけでは、見たものと同じかを確かめられない
+    if (drop.some((entry) => !/^.+@[0-9a-f]{40}$/.test(entry))) return {};
     // --keep の名前を引用符で囲み忘れると、2 つ目からがここに来る。黙って捨てると、残すはずのものを消してしまう
     if (positionals.length !== 1) return {};
-    return { repo: positionals[0], dryRun: values["dry-run"], keep: values.keep.split(/\s+/).filter(Boolean) };
+    return { repo: positionals[0], dryRun: values["dry-run"], keep: names(values.keep), drop };
   } catch {
     return {};
   }
 }
 
-const { repo, dryRun, keep } = readArgs();
+const { repo, dryRun, keep, drop } = readArgs();
 if (!/^[\w.-]+\/[\w.-]+$/.test(repo ?? "")) {
   console.error(USAGE);
   process.exit(1);
@@ -112,11 +117,17 @@ try {
   const defaultBranch = api(`repos/${repo}`).default_branch;
   // 先にブランチを読む。あとから PR が開いても、その PR を見落とさない
   const branches = readBranches(defaultBranch);
-  const targets = finishedBranches({ branches, pulls: readPulls(), defaultBranch, keep, now: Date.now() / 1000 });
+  const targets = finishedBranches({ branches, pulls: readPulls(), defaultBranch, keep, drop, now: Date.now() / 1000 });
   const failed = dryRun ? new Map() : remove(targets);
   const done = targets.filter(({ name }) => !failed.has(name));
 
   say(`${dryRun ? "消すブランチ" : "消したブランチ"}: ${done.length} 本。残るブランチ: ${branches.length - done.length} 本\n`);
+  // 人が決めたものが残ったのに、気づかないままになるのを防ぐ
+  const missed = drop.filter((entry) => !targets.some(({ name, sha }) => entry === `${name}@${sha}`));
+  for (const entry of missed) {
+    console.error(`::error::${entry} は、ないか、先頭が動いたか、まだ使っているので消さない`);
+    process.exitCode = 1;
+  }
   // 戻すときに要るので、先頭のコミットも残す
   for (const { name, sha, reason } of done) say(`- \`${name}\` ${sha} ${reason}`);
   for (const [name, message] of failed) {

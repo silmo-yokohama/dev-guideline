@@ -9,6 +9,9 @@ inputs:
   keep:
     description: 使い終わっていても残すブランチの名前。空白か改行で区切る
     default: ""
+  drop:
+    description: 条件に当たらなくても消すブランチ。「名前@先頭の SHA」を空白か改行で区切る
+    default: ""
   dry-run:
     description: true なら、消すブランチの一覧を出すだけで、消さない
     default: "false"
@@ -21,9 +24,10 @@ runs:
       env:
         GH_TOKEN: ${{ github.token }}
         KEEP: ${{ inputs.keep }}
+        DROP: ${{ inputs.drop }}
         DRY_RUN: ${{ inputs.dry-run }}
       run: |
-        args=("${GITHUB_REPOSITORY}" "--keep=${KEEP}")
+        args=("${GITHUB_REPOSITORY}" "--keep=${KEEP}" "--drop=${DROP}")
         # false と書いてあるときだけ消す。書きまちがえたときは消さない
         if [ "${DRY_RUN}" != "false" ]; then
           args+=(--dry-run)
