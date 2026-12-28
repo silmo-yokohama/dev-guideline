@@ -57,7 +57,7 @@
 2. 既定のブランチが main でなければ、2 つのファイルの `branches` をその名前にする。手元の `site-version` は、手元の `origin/HEAD` が指すブランチを見る
 3. `package.json` の `version` を消す。lock の `version` も、先頭と `packages` の `""` の 2 か所から消す。前にリリースを出していた仕組みがあれば消す
 4. 変更の進め方の文書に、ひな形の [版とリリースノート](../templates/project/docs/development/workflow.md#版とリリースノート) の節を写す。その中の「FLOW-16 を始めた」が、守り始めた目印になる。品質の決まりの検査の表にも、`version.yml` の行を足す
-5. `.github/dependabot.yml` の `github-actions` で、`silmo-yokohama/dev-guideline*` を止める（[ひな形](../templates/project/.github/dependabot.yml)）。公開の権限で動く部品なので、OK のある手の PR で上げる。npm の部品としても入れていれば、同じ PR で同じ SHA にする（[DEP-01](../rules/supply-chain.md#dep-01)）
+5. `.github/dependabot.yml` の `github-actions` で、`silmo-yokohama/dev-guideline*` を止める（[ひな形](../templates/project/.github/dependabot.yml)）。公開の権限で動く部品なので、OK のある手の PR で上げる。npm の部品としても入れていれば、手元の `site-version` と出る版が食い違わないよう、同じ PR で同じ SHA にする。上げ方は [DEP-01](../rules/supply-chain.md#dep-01) のとおり
 
 入れる PR の題も `種類: 変えたこと` の形にする。入ると、その場で最初の版が出る。
 
