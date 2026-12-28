@@ -8,9 +8,10 @@ on:
 
 permissions: {}
 
-# 同時に動かさない。待っている実行が置き換えられても、次の実行がまとめて消す
+# 1 つずつ順番に動かす。queue の既定では、待っている片付けが、マージせずに閉じた PR の何もしない実行に置き換えられる
 concurrency:
   group: branches
+  queue: max
 
 jobs:
   clean:

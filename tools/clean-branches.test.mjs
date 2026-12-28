@@ -91,6 +91,19 @@ test("マージ済みと、main に入った古いブランチを消し、ほか
   assert.equal(readFileSync(join(temp, "summary.md"), "utf8"), output);
 });
 
+test("Dependabot の閉じた PR のブランチは消し、人が閉じた PR のブランチは残す", () => {
+  const closed = { merged_at: null };
+  pages([pull(1, "dependabot/npm/x", branch("dependabot/npm/x"), { ...closed, user: { login: "dependabot[bot]" } }), pull(2, "feat/later", branch("feat/later"), closed)]);
+  assert.equal(run().status, 0);
+  assert.deepEqual(branches(), ["feat/later", "main"]);
+});
+
+test("残す名前を引用符で囲み忘れたら、何も消さずに止まる", () => {
+  const { status, stderr } = spawnSync(process.execPath, [fileURLToPath(new URL("clean-branches.mjs", import.meta.url)), "o/r", "--keep", "a", "b"], { encoding: "utf8" });
+  assert.equal(status, 1);
+  assert.match(stderr, /^使い方:/);
+});
+
 test("dry-run では、一覧だけを出して消さない。false のほかは、どう書いても消さない", () => {
   pages([pull(1, "feat/merged", branch("feat/merged"))]);
   for (const dryRun of ["true", "True", ""]) {

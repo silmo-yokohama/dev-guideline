@@ -10,6 +10,7 @@ permissions: {}
 
 concurrency:
   group: branches
+  queue: max
 
 jobs:
   clean:

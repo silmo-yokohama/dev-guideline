@@ -13,7 +13,7 @@ const USAGE = `使い方:
   clean-branches {持ち主/リポジトリ}  使い終わったブランチを消す
 引数:
   --dry-run        消さずに、一覧だけを出す
-  --keep {名前}    残すブランチ。空白か改行で区切って、いくつでも書ける`;
+  --keep {名前}    残すブランチ。いくつもあれば、空白で区切って引用符で囲む`;
 
 const MAX_BUFFER = 256 * 1024 * 1024;
 const PAGE = 100;
@@ -26,6 +26,8 @@ function readArgs() {
       allowPositionals: true,
       options: { "dry-run": { type: "boolean", default: false }, keep: { type: "string", default: "" } },
     });
+    // --keep の名前を引用符で囲み忘れると、2 つ目からがここに来る。黙って捨てると、残すはずのものを消してしまう
+    if (positionals.length !== 1) return {};
     return { repo: positionals[0], dryRun: values["dry-run"], keep: values.keep.split(/\s+/).filter(Boolean) };
   } catch {
     return {};
