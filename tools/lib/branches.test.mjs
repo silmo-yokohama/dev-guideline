@@ -1,7 +1,7 @@
 // 仕様: branches/README.md#消すブランチ
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishedBranches, IDLE_DAYS } from "./branches.mjs";
+import { finishedBranches } from "./branches.mjs";
 
 const DAY = 24 * 60 * 60;
 const NOW = 1_000 * DAY;
@@ -32,12 +32,13 @@ test("マージせずに閉じた PR のブランチは残し、Dependabot の�
   assert.deepEqual(names(branches, pulls), ["dependabot/npm/y"]);
 });
 
+// 7 日は、branches/README.md の「消すブランチ」の値
 test("PR がなくても、main に全部入っていて日がたっていれば消す", () => {
-  assert.deepEqual(names([branch("old", { contained: true, committedAt: NOW - IDLE_DAYS * DAY })]), ["old"]);
+  assert.deepEqual(names([branch("old", { contained: true, committedAt: NOW - 7 * DAY })]), ["old"]);
 });
 
 test("main に全部入っていても、切ったばかりのものと、これからためる release は残す", () => {
-  const fresh = branch("new", { contained: true, committedAt: NOW - IDLE_DAYS * DAY + 1 });
+  const fresh = branch("new", { contained: true, committedAt: NOW - 7 * DAY + 1 });
   assert.deepEqual(names([fresh, branch("release/v3", { contained: true })]), []);
 });
 

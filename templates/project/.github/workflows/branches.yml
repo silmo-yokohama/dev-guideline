@@ -34,5 +34,5 @@ jobs:
       - uses: silmo-yokohama/dev-guideline/branches@{SHA} # {版。例: v1.0.19}
         with:
           drop: ${{ inputs.drop }}
-          # 使い終わっていても残すブランチがあれば、名前を空白で区切って書く。なければ消す
+          # デプロイ先など、main を指したまま使い続けるブランチがあれば、名前を空白で区切って書く。なければ消す
           keep: "{残すブランチの名前}"

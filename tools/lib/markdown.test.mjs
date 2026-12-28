@@ -23,6 +23,12 @@ for (const [heading, expected] of [
   ["[決まり](rules/a.md) の強さ", "決まり-の強さ"],
   ["1.3、2.3.2（最小限）", "13232最小限"],
   ["名前_a-b", "名前_a-b"],
+  ["全角の\u3000空白", "全角の空白"],
+  ["① 準備", "-準備"],
+  ["か\u3099く", "か\u3099く"],
+  ["第Ⅱ章", "第ⅱ章"],
+  // Ⓐ は記号の仲間だが、GitHub は消さない
+  ["Ⓐ 案", "ⓐ-案"],
 ]) {
   test(`見出し「${heading}」の目印`, () => assert.equal(slug(heading), expected));
 }
@@ -68,3 +74,16 @@ test("切れたリンクを場所と一緒に返し、外へのリンク、囲�
   const text = "[a](a.md)\n\n[b](none.md) `[c](none.md)`\n\n```\n[d](none.md)\n```\n\n[e](https://example.com/none.md)\n";
   assert.deepEqual(withFiles({ ...FILES, "b.md": text }, (root) => linkErrors(root, [join(root, "b.md")])), ["b.md:3: リンク先 none.md がない"]);
 });
+
+for (const [title, line, count] of [
+  ["題のない定義", "[a]: none.md", 1],
+  ["題の付いた定義", '[a]: none.md "題"', 1],
+  ["' と括弧の題", "[a]: none.md '題'\n[b]: none.md (題)", 2],
+  ["題でない文が続く行", "[注意]: ここは 大事", 0],
+  ["題でない文がコードの形で始まる行", "[注意]: `a` を見る", 0],
+  ["題でない文の中のリンク", "[注意]: ここは [a](none.md) を見る", 1],
+]) {
+  test(`参照の形のリンク: ${title}`, () => {
+    assert.equal(withFiles({ "b.md": line }, (root) => linkErrors(root, [join(root, "b.md")])).length, count);
+  });
+}

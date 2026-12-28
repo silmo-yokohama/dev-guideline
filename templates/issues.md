@@ -72,7 +72,7 @@
 
 ```bash
 for label in タスク:1d76db 機能:0e8a16 不具合:d73a4a 整備:bfd4f2 文書:fef2c0 security:b60205 "AI レビューの提案:c5def5"; do
-  gh api -X POST "repos/{owner}/{name}/labels" -f name="${label%:*}" -f color="${label##*:}"
+  gh api -X POST "repos/{owner}/{repo}/labels" -f name="${label%:*}" -f color="${label##*:}"
 done
 ```
 

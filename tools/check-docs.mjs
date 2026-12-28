@@ -21,20 +21,51 @@ const FREE_HEADINGS = new Set(["目的", "使う人と場面", "できること"
 /** 「仕様:」「設計:」の行を探すコードと設定のファイル */
 const CODE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|css|sql|ya?ml|toml|py|sh)$|^\.githooks\//;
 
+/** コメントの行の頭。形を足すときは、ここだけを直す */
+const COMMENT = String.raw`(?:\/\/|\{?\/\*+|\*|#|--)`;
 /** コメントだけの行にある「仕様:」「設計:」。全角のコロンも拾い、形の違いとして知らせる */
-const CODE_REF = /^\s*(?:\/\/|\{?\/\*+|\*|#|--)\s*(仕様|設計)\s*([:：])\s*(.*?)\s*(?:\*\/\}?)?$/;
+const CODE_REF = new RegExp(String.raw`^\s*${COMMENT}\s*(仕様|設計)\s*([:：])\s*(.*?)\s*(?:\*\/\}?)?$`);
+/** ファイルの先頭のコメントに続けてよい行。空の行、コメント、"use client" のような指示、CSS の @charset */
+const HEAD = new RegExp(String.raw`^\s*(?:$|${COMMENT}|["']use [^"']+["'];?\s*(?:\/\/.*)?$|@charset\b)`);
 const DOC_REF = /^(仕様|設計|実装)\s*([:：])\s*(.*?)\s*$/;
 
 /** 1 つのファイルがこの長さを超えたら、1 節を 1 ファイルに分ける目安（DOC-18） */
 const LONG = 15000;
 
+/** ID のつもりで書いた値の頭。書き間違いも知らせるため、大文字と小文字、あとの形は問わない */
+const ID_LIKE = new RegExp(`^(?:${SPEC}|${DESIGN})-`, "i");
+
+/**
+ * 「仕様:」「設計:」の値が、何で指そうとしているか。説明の文なら undefined
+ * @returns {"全体" | "URL" | "場所" | "ID" | undefined}
+ */
+export function placeKind(value) {
+  if (value === "全体") return "全体";
+  if (/^https?:\/\//.test(value)) return "URL";
+  if (/^\S+\.md(#\S*)?$/.test(value)) return "場所";
+  return ID_LIKE.test(value) ? "ID" : undefined;
+}
+
+/**
+ * コードの「仕様:」「設計:」の行を集める。先頭のコメント（DOC-08）では、書き方の違いも知らせるため全部を拾う。
+ * コードが始まったあとは、説明のコメントの「仕様: 並び順は…」を読み違えないよう、`placeKind()` で指す先と分かる行だけを拾う
+ */
+function codeRefs(text) {
+  const lines = text.split("\n");
+  const end = lines.findIndex((line) => !HEAD.test(line));
+  return lines.flatMap((line, i) => {
+    const m = line.match(CODE_REF);
+    return m && (end === -1 || i < end || placeKind(m[3])) ? [{ line: i + 1, kind: m[1], colon: m[2], value: m[3] }] : [];
+  });
+}
+
 /** 1 行の「仕様:」「設計:」を確かめる。ID への参照は refs に足す */
 function readRef(root, exists, at, kind, colon, value, refs, errors) {
   if (colon !== ":") errors.push(`${at}: 「${kind}:」のコロンは半角で書く`);
-  if (kind === "仕様" && value === "全体") return;
+  const place = kind === "仕様" ? placeKind(value) : "ID";
   // 開発や運用の決まりは、ID ではなく場所で指す（DOC-08）
-  if (kind === "仕様" && /^https?:\/\//.test(value)) return;
-  if (kind === "仕様" && /\.md(#|$)/.test(value)) {
+  if (place === "全体" || place === "URL") return;
+  if (place === "場所") {
     if (/^docs\/(specs|design)\//.test(value)) errors.push(`${at}: 仕様書と設計書は、場所ではなく ID で指す「${value}」`);
     else {
       const error = targetError(root, value, "", exists);
@@ -78,10 +109,7 @@ export function checkDocs(root, files) {
   for (const file of live.filter((f) => !f.startsWith("docs/decisions/"))) {
     const text = () => readFileSync(join(root, file), "utf8");
     if (CODE.test(file)) {
-      text().split("\n").forEach((line, i) => {
-        const m = line.match(CODE_REF);
-        if (m) readRef(root, exists, `${file}:${i + 1}`, m[1], m[2], m[3], refs, errors);
-      });
+      for (const { line, kind, colon, value } of codeRefs(text())) readRef(root, exists, `${file}:${line}`, kind, colon, value, refs, errors);
       continue;
     }
     const place = file.match(/^docs\/(specs|design)\/.+\.md$/)?.[1];

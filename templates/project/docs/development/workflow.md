@@ -31,7 +31,7 @@ FLOW-16 を始めた。main が変わるたびに、[release.yml](../../.github/
 
 PR をマージすると、[branches.yml](../../.github/workflows/branches.yml) がそのブランチを消す。消すものと戻し方は、共通の [使い終わったブランチを消す部品](https://github.com/silmo-yokohama/dev-guideline/blob/v1/branches/README.md) にある。
 
-- **残すブランチ:** {`keep` に書いた名前と、残すわけ。なければ「なし」}
+- **残すブランチ:** {デプロイ先など、main を指したまま使い続けるブランチ。`keep` に書いた名前と、残すわけ。なければ「なし」}
 
 ## データベースの変更
 
