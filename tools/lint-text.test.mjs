@@ -27,6 +27,7 @@ for (const [args, expected] of [
   [["--staged"], ["--cached"]],
   [["--base", "abc1234"], ["abc1234...HEAD"]],
   [["--base"], null],
+  [["--base", "--output=x"], null],
   [["--all"], null],
   [[], null],
 ]) {
@@ -58,7 +59,7 @@ function command(args, npxStatus) {
 
 test("コマンド: 変えた文書を textlint に渡し、その終了コードで終わる", () => {
   const failed = command(["--staged"], 1);
-  assert.match(failed.stdout, /textlint --config \S+\.textlintrc\.json a\.md/);
+  assert.match(failed.stdout, /textlint --config \S+\.textlintrc\.json -- a\.md/);
   assert.equal(failed.status, 1);
   assert.equal(command(["--staged"], 0).status, 0);
 });
