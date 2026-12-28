@@ -38,6 +38,8 @@ test("決まりどおりなら問題を出さない", () => {
 const design = (line) => ({ "docs/design/data.md": `# データ\n\n## DAT-views 閲覧数\n\n${line}\n` });
 const code = (line, file = "src/x.ts") => ({ [file]: `${line}\n` });
 
+// どれも、GOOD から 1 か所だけ外した形なので、出る問題は 1 件だけ
+
 for (const [title, changes, message] of [
   ["同じ ID が 2 つあれば止める", { "docs/specs/flows.md": "## SCR-dishes 別の一覧\n" }, /SCR-dishes が 2 つある/],
   ["指す先のない仕様の ID を止める", code("// 仕様: SCR-none"), /SCR-none がどこにもない/],
@@ -56,11 +58,16 @@ for (const [title, changes, message] of [
   ["切れたリンクを止める", { "README.md": "[仕様](docs/specs/none.md)\n" }, /README\.md:1: リンク先 docs\/specs\/none\.md がない/],
   ["題の付いた切れたリンクを止める", { "README.md": '[仕様](none.md "題")\n' }, /リンク先 none\.md がない/],
   ["参照の形の切れたリンクを止める", { "README.md": "[仕様]: none.md\n" }, /リンク先 none\.md がない/],
+  ["設計書から「設計:」で指したら止める", design("仕様: SCR-dishes\n設計: DAT-views"), /設計書に書くのは「仕様:」だけ/],
+  ["設計書に仕様の ID を振ったら止める", { "docs/design/architecture.md": "## SCR-x 一覧\n" }, /docs\/design\/ の節のものでない/],
+  ["ない文書を指した「仕様:」を止める", code("// 仕様: docs/development/none.md"), /docs\/development\/none\.md がない/],
+  ["1 つのファイルの中で ID が重なれば止める", { "docs/specs/flows.md": "## PRC-x 登録\n\n## PRC-x 登録\n" }, /PRC-x が 2 つある（もう 1 つは docs\/specs\/flows\.md:1）/],
   ["決定記録の切れたリンクを止める", { "docs/decisions/app/0001-x.md": "[仕様](../../specs/none.md)\n" }, /リンク先/],
 ]) {
   test(title, () => {
     const { errors } = run(changes);
     assert.match(errors.join("\n"), message);
+    assert.equal(errors.length, 1, errors.join("\n"));
   });
 }
 
@@ -72,6 +79,17 @@ test("括弧の入った道筋、コードの行、根からの道筋、% の入
     "README.md": "",
   });
   assert.deepEqual(errors, []);
+});
+
+test("外の文書を指す「仕様:」と、1 節を 1 ファイルに分けた仕様書は止めない（DOC-08、DOC-18）", () => {
+  const { errors, sections } = run({
+    "ci.yml": "# 仕様: https://example.com/a.md#b\n",
+    "docs/specs/flows/README.md": "# 処理の仕様\n\n## 処理の一覧\n\n[登録](add.md)\n",
+    "docs/specs/flows/add.md": "## PRC-add 登録\n",
+    "docs/specs/flows/remove.md": "## PRC-remove 削除\n",
+  });
+  assert.deepEqual(errors, []);
+  assert.equal(sections, 4);
 });
 
 test("コードの「仕様:」は、先頭のコメントでは全部を、コードのあとでは指す先だけの行を読む", () => {
