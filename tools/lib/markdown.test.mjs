@@ -68,3 +68,16 @@ test("切れたリンクを場所と一緒に返し、外へのリンク、囲�
   const text = "[a](a.md)\n\n[b](none.md) `[c](none.md)`\n\n```\n[d](none.md)\n```\n\n[e](https://example.com/none.md)\n";
   assert.deepEqual(withFiles({ ...FILES, "b.md": text }, (root) => linkErrors(root, [join(root, "b.md")])), ["b.md:3: リンク先 none.md がない"]);
 });
+
+for (const [title, line, count] of [
+  ["題のない定義", "[a]: none.md", 1],
+  ["題の付いた定義", '[a]: none.md "題"', 1],
+  ["' と括弧の題", "[a]: none.md '題'\n[b]: none.md (題)", 2],
+  ["題でない文が続く行", "[注意]: ここは 大事", 0],
+  ["題でない文がコードの形で始まる行", "[注意]: `a` を見る", 0],
+  ["題でない文の中のリンク", "[注意]: ここは [a](none.md) を見る", 1],
+]) {
+  test(`参照の形のリンク: ${title}`, () => {
+    assert.equal(withFiles({ "b.md": line }, (root) => linkErrors(root, [join(root, "b.md")])).length, count);
+  });
+}

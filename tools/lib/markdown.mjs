@@ -60,8 +60,8 @@ function decode(text) {
 
 /** 文のリンク。道筋の中の括弧（Next.js の src/app/(site)/ など）と、題（"…"）を許す */
 const INLINE = /\]\(((?:[^()\s]|\([^()\s]*\))+)(?:\s+"[^"]*")?\)/g;
-/** 参照の形のリンクの定義（[名前]: 先）。脚注（[^1]:）は外す */
-const DEFINITION = /^ {0,3}\[(?!\^)[^\]]+\]:\s*(\S+)/;
+/** 参照の形のリンクの定義（[名前]: 先 "題"）。脚注（[^1]:）と、題でない文が続く行（[注意]: ここは 大事）は外す */
+const DEFINITION = /^ {0,3}\[(?!\^)[^\]]+\]:\s*([^\s`]\S*)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*$/;
 
 /**
  * 指す先のファイルと目印が実在するかを確かめ、問題があれば説明を返す
@@ -93,7 +93,8 @@ export function linkErrors(root, paths, exists = existsSync) {
   for (const path of paths) {
     stripFences(readFileSync(path, "utf8")).forEach((line, i) => {
       const plain = line.replace(/`[^`]*`/g, "");
-      const definition = plain.match(DEFINITION);
+      // コードの形を消すと、後ろの文だけが先に見える（[注意]: `a` を見る）ので、定義を探すときは印を残す
+      const definition = line.replace(/`[^`]*`/g, "`").match(DEFINITION);
       for (const target of definition ? [definition[1]] : [...plain.matchAll(INLINE)].map((m) => m[1])) {
         if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
         // / で始まるものは、GitHub と同じくリポジトリの根から見る
