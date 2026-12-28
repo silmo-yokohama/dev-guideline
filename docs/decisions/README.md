@@ -29,4 +29,4 @@ ai-review にいたころの決定記録（0001〜0007）は、ai-review の [�
 | [0015](development-rules/0015-who-operates.md) | 取り返しのつく操作は AI がする | 一部変更（0018） | [ROLE-02、ROLE-04](../../rules/roles.md#role-02)、[AGT-02](../../rules/agent.md#agt-02)、[APV-05](../../rules/approval.md#apv-05)、[FLOW-10、FLOW-11](../../rules/workflow.md#flow-10) |
 | [0016](development-rules/0016-batch-data-into-release.md) | 自動で増えるデータは、release へまとめて取り込む | 決定 | [FLOW-14](../../rules/workflow.md#flow-14) |
 | [0017](development-rules/0017-delete-merged-branches.md) | マージしたブランチを、GitHub Actions がすぐ消す | 決定 | [branches/](../../branches/README.md) |
-| [0018](development-rules/0018-no-money-exception.md) | お金がかかる操作は、例外なく SilMo さんがする | 決定 | [ROLE-02](../../rules/roles.md#role-02) |
+| [0018](development-rules/0018-new-payment-obligation.md) | 新しく支払いの義務が発生する操作は、SilMo さんがする | 決定 | [ROLE-02](../../rules/roles.md#role-02) |
