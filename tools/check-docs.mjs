@@ -23,10 +23,28 @@ const CODE = /\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|css|sql|ya?ml|toml|py|sh)$|^\.git
 
 /** コメントだけの行にある「仕様:」「設計:」。全角のコロンも拾い、形の違いとして知らせる */
 const CODE_REF = /^\s*(?:\/\/|\{?\/\*+|\*|#|--)\s*(仕様|設計)\s*([:：])\s*(.*?)\s*(?:\*\/\}?)?$/;
+/** ファイルの先頭のコメントに続けてよい行。空の行、コメント、"use client" のような指示、CSS の @charset */
+const HEAD = /^\s*(?:$|\/\/|\{?\/\*|\*|#|--|["']use [a-z]+["'];?\s*$|@charset\b)/;
 const DOC_REF = /^(仕様|設計|実装)\s*([:：])\s*(.*?)\s*$/;
 
 /** 1 つのファイルがこの長さを超えたら、1 節を 1 ファイルに分ける目安（DOC-18） */
 const LONG = 15000;
+
+/** 指す先だけが書いてある値。ID、場所、「全体」のどれか */
+const PLACE = new RegExp(`^(?:全体|https?://\\S+|\\S+\\.md(?:#\\S*)?|(?:${SPEC}|${DESIGN})${NAME}(?:, (?:${SPEC}|${DESIGN})${NAME})*)$`);
+
+/**
+ * コードの「仕様:」「設計:」の行を集める。先頭のコメント（DOC-08）では、書き方の違いも知らせるため全部を拾う。
+ * コードが始まったあとは、説明のコメントの「仕様: 並び順は…」を読み違えないよう、指す先だけが書いてある行を拾う
+ */
+function codeRefs(text) {
+  const lines = text.split("\n");
+  const end = lines.findIndex((line) => !HEAD.test(line));
+  return lines.flatMap((line, i) => {
+    const m = line.match(CODE_REF);
+    return m && (end === -1 || i < end || PLACE.test(m[3])) ? [{ line: i + 1, kind: m[1], colon: m[2], value: m[3] }] : [];
+  });
+}
 
 /** 1 行の「仕様:」「設計:」を確かめる。ID への参照は refs に足す */
 function readRef(root, exists, at, kind, colon, value, refs, errors) {
@@ -78,10 +96,7 @@ export function checkDocs(root, files) {
   for (const file of live.filter((f) => !f.startsWith("docs/decisions/"))) {
     const text = () => readFileSync(join(root, file), "utf8");
     if (CODE.test(file)) {
-      text().split("\n").forEach((line, i) => {
-        const m = line.match(CODE_REF);
-        if (m) readRef(root, exists, `${file}:${i + 1}`, m[1], m[2], m[3], refs, errors);
-      });
+      for (const { line, kind, colon, value } of codeRefs(text())) readRef(root, exists, `${file}:${line}`, kind, colon, value, refs, errors);
       continue;
     }
     const place = file.match(/^docs\/(specs|design)\/.+\.md$/)?.[1];

@@ -74,6 +74,26 @@ test("括弧の入った道筋、コードの行、根からの道筋、% の入
   assert.deepEqual(errors, []);
 });
 
+test("コードの「仕様:」は、先頭のコメントでは全部を、コードのあとでは指す先だけの行を読む", () => {
+  const { errors, refs } = run({
+    "src/x.tsx": '#!/usr/bin/env node\n"use client";\n\n/*\n * 仕様: SCR-dishes\n */\nimport a from "a";\n// 仕様: 並び順は画面で決める\n',
+  });
+  assert.deepEqual(errors, []);
+  assert.equal(refs, 4);
+});
+
+for (const [title, file, text] of [
+  ["Python の説明の文のあと", "scripts/x.py", '"""説明"""\n# 仕様: SCR-none\n'],
+  ["行の頭に * のないコメントのあと", "src/x.css", "/*\n説明\n*/\n/* 仕様: SCR-none */\n"],
+  ["設定の 1 行目のあと", "ci.yml", "name: ci\n# 仕様: SCR-dishes, SCR-none\n"],
+]) {
+  test(`先頭のコメントと見なせない所でも、ID だけの行なら確かめる: ${title}`, () => {
+    const { errors } = run({ [file]: text });
+    assert.equal(errors.length, 1, errors.join("\n"));
+    assert.match(errors[0], /SCR-none がどこにもない/);
+  });
+}
+
 test("コードの囲み、決定記録、archive の中の書き方は止めない", () => {
   const { errors } = run({
     "docs/specs/overview.md": "```markdown\n## 見本\n\n[x](none.md)\n```\n",
