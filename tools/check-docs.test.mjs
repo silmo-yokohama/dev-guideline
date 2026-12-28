@@ -118,8 +118,8 @@ for (const [title, file, text, message] of [
   });
 }
 
-test("コードが始まったあとの「全体」、外の文書、説明の文は止めない", () => {
-  const { errors } = run({ "src/x.ts": 'import a from "a";\n// 仕様: 全体\n// 仕様: https://example.com/a.md\n// 仕様: 並び順は docs/none.md と同じ\n' });
+test("コードが始まったあとの「全体」、外の文書、説明の文、場所のあとに文が続く行は止めない", () => {
+  const { errors } = run({ "src/x.ts": 'import a from "a";\n// 仕様: 全体\n// 仕様: https://example.com/a.md\n// 仕様: 並び順は docs/none.md と同じ\n// 仕様: docs/none.md を見る\n// 仕様: docs/none.md#x に合わせる\n// 仕様: 全体 （並び）\n' });
   assert.deepEqual(errors, []);
 });
 
@@ -138,6 +138,7 @@ for (const [value, expected] of [
   ["arc-x", "ID"],
   ["全体の並び", undefined],
   ["docs/a.md を見る", undefined],
+  ["docs/a.md#決まり に合わせる", undefined],
   ["並び順は docs/a.md と同じ", undefined],
   ["画面 SCR-dishes の並び", undefined],
 ]) {

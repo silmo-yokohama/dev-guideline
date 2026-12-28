@@ -42,7 +42,7 @@ const ID_LIKE = new RegExp(`^(?:${SPEC}|${DESIGN})-`, "i");
 export function placeKind(value) {
   if (value === "全体") return "全体";
   if (/^https?:\/\//.test(value)) return "URL";
-  if (/^\S+\.md(#|$)/.test(value)) return "場所";
+  if (/^\S+\.md(#\S*)?$/.test(value)) return "場所";
   return ID_LIKE.test(value) ? "ID" : undefined;
 }
 
