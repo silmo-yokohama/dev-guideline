@@ -170,6 +170,16 @@ test("読んだあとに動いたブランチは残し、ほかは消す", () =>
   assert.match(output, /`feat\/moved` は、読んだあとに動いたので残した/);
 });
 
+test("名前を指したものが、読んだあとに動いたら、残して失敗にする", () => {
+  const sha = branch("trial");
+  pages([]);
+  const next = branch("tmp", { from: "trial" });
+  const { status, error } = run({ drop: `trial@${sha}`, move: `git -C ${remote} update-ref refs/heads/trial ${next}` });
+  assert.equal(status, 1);
+  assert.match(error, /::error::trial@/);
+  assert.equal(git("rev-parse", "trial"), next);
+});
+
 test("GitHub が断ったら、ジョブを失敗にする", () => {
   pages([pull(1, "feat/merged", branch("feat/merged"))]);
   git("config", "receive.denyDeletes", "true");
@@ -187,4 +197,6 @@ test("フォークの消えた PR があっても動く", () => {
 test("このリポジトリの呼び出し口が、部品の指し方のほかは、ひな形と同じ", () => {
   const head = (file) => readFileSync(file, "utf8").split("\n").filter((line) => !/^\s*#/.test(line)).join("\n").split("    steps:")[0];
   assert.equal(head(OWN), head(TEMPLATE));
+  // 手で動かしたときの入力を部品に渡し忘れると、何も消さないまま成功する
+  for (const file of [OWN, TEMPLATE]) assert.match(readFileSync(file, "utf8"), /^ {10}drop: \$\{\{ inputs\.drop \}\}$/m, file);
 });

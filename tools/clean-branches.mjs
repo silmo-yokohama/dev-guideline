@@ -122,8 +122,8 @@ try {
   const done = targets.filter(({ name }) => !failed.has(name));
 
   say(`${dryRun ? "消すブランチ" : "消したブランチ"}: ${done.length} 本。残るブランチ: ${branches.length - done.length} 本\n`);
-  // 人が決めたものが残ったのに、気づかないままになるのを防ぐ
-  const missed = drop.filter((entry) => !targets.some(({ name, sha }) => entry === `${name}@${sha}`));
+  // 人が決めたものが残ったのに、気づかないままになるのを防ぐ。読んだあとに動いたものも、ここに入る
+  const missed = drop.filter((entry) => !done.some(({ name, sha }) => entry === `${name}@${sha}`));
   for (const entry of missed) {
     console.error(`::error::${entry} は、ないか、先頭が動いたか、まだ使っているので消さない`);
     process.exitCode = 1;
