@@ -21,15 +21,18 @@ export function stripFences(text) {
   });
 }
 
-/** GitHub が見出しから作る目印に近いものを作る */
+/**
+ * GitHub が見出しから作る目印に近いものを作る。残すのは、文字、結合文字、10 進の数字、_ の仲間、- だけで、半角の空白を - に変える。
+ * ① のような記号の数字と、全角の空白は消える（github-slugger が GitHub の表示から取った見本で確かめた）
+ */
 export function slug(text) {
   return text
     .replace(/`/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
     .trim()
     .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
-    .replace(/\s/g, "-");
+    .replace(/[^\p{Alphabetic}\p{M}\p{Nd}\p{Pc} -]/gu, "")
+    .replace(/ /g, "-");
 }
 
 /** 文書の中の目印を集める */
