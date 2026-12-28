@@ -6,7 +6,9 @@ approval:
   - item: APV-08 共通の決まりのリポジトリ
     paths: ["**"]
 reviewers:
-  security: [.github/, review-input/, release/, rules/approval.md, rules/secrets.md, rules/supply-chain.md, rules/agent.md, rules/workflow.md, rules/roles.md, rules/quality.md, tools/, templates/project/.github/, templates/project/.npmrc, templates/project/.githooks/, templates/project/.claude/, templates/project/eslint.config.mjs, package.json, package-lock.json, .npmrc]
+  # セキュリティの担当が見る文書は、安全、OK の範囲、AI の裁量を決めるものと、決まりの効き方を決めるもの（README.md の強さと上書き、AI が最初に読む AGENTS.md と CLAUDE.md）。
+  # rules/ に文書を足したら、この基準で入れるかを決める。文書のほかは、CI か各リポジトリで動くものを入れる
+  security: [.github/, README.md, AGENTS.md, CLAUDE.md, review-input/, release/, scripts/, rules/approval.md, rules/secrets.md, rules/supply-chain.md, rules/agent.md, rules/workflow.md, rules/roles.md, rules/quality.md, tools/, templates/project/.github/, templates/project/.npmrc, templates/project/.githooks/, templates/project/.claude/, templates/project/eslint.config.mjs, package.json, package-lock.json, .npmrc]
   performance: []
   test: [scripts/, tools/]
   refactoring: [.github/, review-input/, release/, scripts/, tools/]
