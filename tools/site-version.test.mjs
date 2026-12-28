@@ -113,7 +113,7 @@ test("文書の PR、部品の更新の PR、機能の PR が、入るたびに�
   merge("Bump next from 1.0.0 to 1.0.1 (#3)", { "package.json": { dependencies: { next: "1.0.1" } } });
   const dependabot = publish();
   assert.equal(dependabot.tag, "v2.0.3");
-  assert.match(dependabot.note, /^- `next` 1\.0\.0 → 1\.0\.1$/m);
+  assert.match(dependabot.note, /^- `next` `1\.0\.0` → `1\.0\.1`$/m);
   merge("feat: 画面を足す (#4)");
   assert.equal(publish().tag, "v2.1.0");
   assert.equal(git("rev-parse", "v2.1.0"), git("rev-parse", "HEAD"));

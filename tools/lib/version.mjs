@@ -93,7 +93,7 @@ function commitLines({ title, body }) {
 }
 
 /**
- * 上げた、足した、外した部品の行
+ * 上げた、足した、外した部品の行。版には `npm:@名前/部品@1.0.0` のような指定もあるので、名前と同じくコードの形で囲む
  * @param {Manifest} before
  * @param {Manifest} after
  */
@@ -104,9 +104,9 @@ function packageLines(before, after) {
     .sort()
     .filter((name) => old[name] !== now[name])
     .map((name) => {
-      if (!old[name]) return `- \`${name}\` ${now[name]} を追加`;
+      if (!old[name]) return `- \`${name}\` \`${now[name]}\` を追加`;
       if (!now[name]) return `- \`${name}\` を削除`;
-      return `- \`${name}\` ${old[name]} → ${now[name]}`;
+      return `- \`${name}\` \`${old[name]}\` → \`${now[name]}\``;
     });
 }
 
