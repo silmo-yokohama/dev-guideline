@@ -75,7 +75,7 @@ test("ひな形の vercel.json は、main と release だけをデプロイす�
     return hits.length === 0 || hits.some(([, enabled]) => enabled);
   };
   for (const branch of ["main", "release/v2", "release/2026-spring"]) assert.ok(deploys(branch), branch);
-  for (const branch of ["fix", "feat/x", "claude/a-b", "dependabot/npm_and_yarn/next-16.5.2", "feat/release/x"]) assert.ok(!deploys(branch), branch);
+  for (const branch of ["fix", "feat/x", "claude/a-b", "dependabot/npm_and_yarn/next-16.5.2", "feat/release/x", "release", "release/v2/fix", "mainline", "main-old", "main/x"]) assert.ok(!deploys(branch), branch);
 });
 
 test("ひな形のワークフローが呼ぶ release/ の部品が、このリポジトリにある", () => {
