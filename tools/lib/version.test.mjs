@@ -75,9 +75,9 @@ test("リリースノート: 部品の版が変わっていれば、前と後の
   const note = releaseNote(
     [{ title: "chore(deps): bump the group with 3 updates (#3)", body: "" }],
     { dependencies: { next: "16.5.2", old: "1.0.0", react: "19.2.3" }, devDependencies: { "@types/node": "24.0.0" } },
-    { dependencies: { next: "16.5.3", react: "19.2.3" }, devDependencies: { "@types/node": "24.1.0", added: "2.0.0" } },
+    { dependencies: { next: "16.5.3", react: "19.2.3" }, devDependencies: { "@types/node": "24.1.0", added: "npm:@scope/added@2.0.0" } },
   );
-  assert.ok(note.endsWith("\n\n## 部品の版\n\n- `@types/node` 24.0.0 → 24.1.0\n- `added` 2.0.0 を追加\n- `next` 16.5.2 → 16.5.3\n- `old` を削除\n"));
+  assert.ok(note.endsWith("\n\n## 部品の版\n\n- `@types/node` `24.0.0` → `24.1.0`\n- `added` `npm:@scope/added@2.0.0` を追加\n- `next` `16.5.2` → `16.5.3`\n- `old` を削除\n"));
 });
 
 test("リリースノート: 部品の名前を GitHub の呼びかけに、山かっこを HTML にしない。コードの形の中は変えない", () => {

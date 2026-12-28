@@ -67,7 +67,9 @@ test("土台のファイルの一覧が、ひな形と ai-review から写すも
   assert.deepEqual(BASE.filter((f) => !files.has(f)), []);
 });
 
-// Vercel は、当たる決まりのどれかが true ならデプロイし、どれにも当たらないブランチもデプロイする
+// Vercel は、当たる決まりのどれかが true ならデプロイし、どれにも当たらないブランチもデプロイする。
+// 出どころ: https://vercel.com/docs/project-configuration/git-configuration の「Branches matching multiple rules」と git.deploymentEnabled の既定。
+// 期待値は FLOW-15（main と release だけ）と FLOW-03（release の名前の形）から取る
 test("ひな形の vercel.json は、main と release だけをデプロイする", () => {
   const { deploymentEnabled } = JSON.parse(readFileSync(join(source, "vercel.json"), "utf8")).git;
   const deploys = (branch) => {
@@ -75,7 +77,7 @@ test("ひな形の vercel.json は、main と release だけをデプロイす�
     return hits.length === 0 || hits.some(([, enabled]) => enabled);
   };
   for (const branch of ["main", "release/v2", "release/2026-spring"]) assert.ok(deploys(branch), branch);
-  for (const branch of ["fix", "feat/x", "claude/a-b", "dependabot/npm_and_yarn/next-16.5.2", "feat/release/x"]) assert.ok(!deploys(branch), branch);
+  for (const branch of ["fix", "feat/x", "claude/a-b", "dependabot/npm_and_yarn/next-16.5.2", "feat/release/x", "release", "release/v2/fix", "mainline", "main-old", "main/x"]) assert.ok(!deploys(branch), branch);
 });
 
 test("ひな形のワークフローが呼ぶ release/ の部品が、このリポジトリにある", () => {

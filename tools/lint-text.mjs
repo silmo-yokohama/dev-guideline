@@ -27,7 +27,8 @@ export function pickDocs(output) {
 /** 引数を、git diff に渡す範囲に変える。使い方が違えば null */
 export function diffRange([mode, base]) {
   if (mode === "--staged") return ["--cached"];
-  if (mode === "--base" && base) return [`${base}...HEAD`];
+  // - で始まる値は、git がオプションとして読む
+  if (mode === "--base" && base && !base.startsWith("-")) return [`${base}...HEAD`];
   return null;
 }
 
@@ -50,7 +51,8 @@ function main(args) {
     return 0;
   }
   const config = fileURLToPath(new URL("../.textlintrc.json", import.meta.url));
-  const run = spawnSync("npx", ["--no-install", "textlint", "--config", config, ...docs], { stdio: "inherit" });
+  const run = spawnSync("npx", ["--no-install", "textlint", "--config", config, "--", ...docs], { stdio: "inherit" });
+  if (run.error) console.error(`textlint を動かせなかった: ${run.error.message}`);
   if (run.status === 0) console.log(`文書 ${docs.length} 件、問題なし`);
   return exitCode(run);
 }

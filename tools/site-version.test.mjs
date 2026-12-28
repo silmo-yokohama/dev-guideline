@@ -113,7 +113,7 @@ test("文書の PR、部品の更新の PR、機能の PR が、入るたびに�
   merge("Bump next from 1.0.0 to 1.0.1 (#3)", { "package.json": { dependencies: { next: "1.0.1" } } });
   const dependabot = publish();
   assert.equal(dependabot.tag, "v2.0.3");
-  assert.match(dependabot.note, /^- `next` 1\.0\.0 → 1\.0\.1$/m);
+  assert.match(dependabot.note, /^- `next` `1\.0\.0` → `1\.0\.1`$/m);
   merge("feat: 画面を足す (#4)");
   assert.equal(publish().tag, "v2.1.0");
   assert.equal(git("rev-parse", "v2.1.0"), git("rev-parse", "HEAD"));
@@ -209,6 +209,33 @@ test("PR の検査: 更新履歴に足した番号を確かめる。場所の書
   assert.match(check("feat: 足す", { changelog: CHANGELOG }).error, /2\.1\.0 に直す/);
   assert.equal(check("feat: 足す").status, 0);
   assert.match(check("fix: 直す", { changelog: "no.json" }).error, /no\.json がない/);
+});
+
+test("PR の検査: 更新履歴の JSON が壊れているか形が違えば、直す所を知らせる", () => {
+  const broken = (text) => {
+    writeFileSync(join(repo, CHANGELOG), text);
+    return check("fix: 直す", { changelog: CHANGELOG });
+  };
+  const syntax = broken('[{"version":"2.0.2"},]');
+  assert.equal(syntax.status, 1);
+  assert.match(syntax.error, /^::error::更新履歴のファイル src\/data\/changelog\.json を JSON として読めない/m);
+  assert.match(broken('{"version":"2.0.2"}').error, /^::error::更新履歴のファイル src\/data\/changelog\.json が配列でない/m);
+});
+
+test("PR の検査: 出した版の更新履歴が違う形でも、今の形が正しければ通す", () => {
+  merge("fix: 前の版 (#2)", { [CHANGELOG]: { items: [] } });
+  git("tag", "v2.0.2");
+  merge("Merge", { [CHANGELOG]: [entry("2.0.3"), entry("2.0.2")] });
+  const { status, error } = check("fix: 更新履歴の形を直す", { changelog: CHANGELOG });
+  assert.equal(status, 0);
+  assert.match(error, /^::warning::v2\.0\.2 の更新履歴を読めないので、番号を見ない/);
+});
+
+test("PR の検査: 更新履歴の番号に改行があっても、別のコマンドとして出さない", () => {
+  merge("Merge", { [CHANGELOG]: [entry("9%\r\n::notice::なりすまし"), entry("2.0.1")] });
+  const { status, error } = check("fix: 直す", { changelog: CHANGELOG });
+  assert.equal(status, 1);
+  assert.deepEqual(error.trim().split(/[\r\n]+/), ["::error::更新履歴のいちばん上の番号が 9%25%0D%0A::notice::なりすまし になっている。2.0.2 に直す"]);
 });
 
 test("更新履歴を前から持つサイトでも、最初の版で止まらない", () => {

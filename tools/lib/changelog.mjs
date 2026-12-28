@@ -2,6 +2,25 @@
 // サイトの更新履歴に足した 1 件の番号が、これから出る版と同じかを見る
 
 /**
+ * 更新履歴の JSON を読む。壊れているか、形が違えば、どのファイルの何を直すかが分かるエラーにする
+ * @param {string} text
+ * @param {string} name エラーに書く、ファイルの場所
+ * @returns {{ version: string }[]}
+ */
+export function parseChangelog(text, name) {
+  let list;
+  try {
+    list = JSON.parse(text);
+  } catch (error) {
+    throw new Error(`更新履歴のファイル ${name} を JSON として読めない: ${error.message}`);
+  }
+  if (!Array.isArray(list)) throw new Error(`更新履歴のファイル ${name} が配列でない。新しい順に、1 件ずつ version を持たせて並べる`);
+  const wrong = list.findIndex((item) => typeof item?.version !== "string");
+  if (wrong !== -1) throw new Error(`更新履歴のファイル ${name} の ${wrong + 1} 件目に、文字列の version がない`);
+  return list;
+}
+
+/**
  * 番号がおかしければ、直し方を返す。更新履歴を変えていないときと、前の件を直しただけのときは undefined
  * @param {{ version: string }[]} before 最後に出した版の更新履歴。新しい順
  * @param {{ version: string }[]} after 今の更新履歴。新しい順

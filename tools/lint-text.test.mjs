@@ -1,7 +1,7 @@
 // 仕様: rules/docs.md#doc-23
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -27,6 +27,7 @@ for (const [args, expected] of [
   [["--staged"], ["--cached"]],
   [["--base", "abc1234"], ["abc1234...HEAD"]],
   [["--base"], null],
+  [["--base", "--output=x"], null],
   [["--all"], null],
   [[], null],
 ]) {
@@ -43,14 +44,15 @@ for (const [title, status, expected] of [
 }
 
 /** 道具をコマンドとして動かす。textlint の代わりに、決まった終了コードを返す npx を置く */
-function command(args, npxStatus) {
+function command(args, npxStatus, npxMode = 0o755) {
   const root = mkdtempSync(join(tmpdir(), "lint-text-"));
   try {
     mkdirSync(join(root, "bin"));
-    writeFileSync(join(root, "bin/npx"), `#!/bin/sh\necho "$@"\nexit ${npxStatus}\n`, { mode: 0o755 });
+    writeFileSync(join(root, "bin/npx"), `#!/bin/sh\necho "$@"\nexit ${npxStatus}\n`, { mode: npxMode });
+    symlinkSync(execFileSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).trim(), join(root, "bin/git"));
     writeFileSync(join(root, "a.md"), "");
     for (const git of [["init", "-q"], ["add", "a.md"]]) execFileSync("git", git, { cwd: root });
-    return spawnSync(process.execPath, [fileURLToPath(new URL("lint-text.mjs", import.meta.url)), ...args], { cwd: root, encoding: "utf8", env: { ...process.env, PATH: `${join(root, "bin")}:${process.env.PATH}` } });
+    return spawnSync(process.execPath, [fileURLToPath(new URL("lint-text.mjs", import.meta.url)), ...args], { cwd: root, encoding: "utf8", env: { ...process.env, PATH: npxMode === 0o755 ? `${join(root, "bin")}:${process.env.PATH}` : join(root, "bin") } });
   } finally {
     rmSync(root, { recursive: true });
   }
@@ -58,9 +60,16 @@ function command(args, npxStatus) {
 
 test("コマンド: 変えた文書を textlint に渡し、その終了コードで終わる", () => {
   const failed = command(["--staged"], 1);
-  assert.match(failed.stdout, /textlint --config \S+\.textlintrc\.json a\.md/);
+  assert.match(failed.stdout, /textlint --config \S+\.textlintrc\.json -- a\.md/);
   assert.equal(failed.status, 1);
   assert.equal(command(["--staged"], 0).status, 0);
+});
+
+test("コマンド: textlint を動かせなければ、理由を出して 1 で終わる", () => {
+  // git だけを置き、npx は実行できない形にする
+  const { status, stderr } = command(["--staged"], 0, 0o644);
+  assert.match(stderr, /textlint を動かせなかった: .*npx/);
+  assert.equal(status, 1);
 });
 
 test("コマンド: 使い方が違えば 2 で終わる", () => {
