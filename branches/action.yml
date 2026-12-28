@@ -1,0 +1,35 @@
+# 仕様: branches/README.md
+# PR をマージしたあとに呼び、使い終わったブランチを消す。
+# 呼ぶ側のジョブには contents: write が要る。ブランチへの push もできる権限なので、部品は入れず、
+# PR のコードも取り出さない。トークンは環境変数だけで渡し、ブランチの名前を run に埋め込まない
+name: clean branches
+description: マージ済みのブランチなど、使い終わったブランチを消す
+
+inputs:
+  keep:
+    description: 使い終わっていても残すブランチの名前。空白か改行で区切る
+    default: ""
+  drop:
+    description: 条件に当たらなくても消すブランチ。「名前@先頭の SHA」を空白か改行で区切る
+    default: ""
+  dry-run:
+    description: true なら、消すブランチの一覧を出すだけで、消さない
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: 使い終わったブランチを消す
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KEEP: ${{ inputs.keep }}
+        DROP: ${{ inputs.drop }}
+        DRY_RUN: ${{ inputs.dry-run }}
+      run: |
+        args=("${GITHUB_REPOSITORY}" "--keep=${KEEP}" "--drop=${DROP}")
+        # false と書いてあるときだけ消す。書きまちがえたときは消さない
+        if [ "${DRY_RUN}" != "false" ]; then
+          args+=(--dry-run)
+        fi
+        node "${GITHUB_ACTION_PATH}/../tools/clean-branches.mjs" "${args[@]}"

@@ -13,8 +13,7 @@
 5. [検査の道具](#検査の道具) を入れ、[公開と非公開の違い](#公開と非公開の違い) に合わせて消す
 6. `.githooks/pre-commit` に実行の権限があるかを確かめ、`git config core.hooksPath .githooks` を打つ
 7. AI レビューを足す。ai-review の [新しいリポジトリを足すとき](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#新しいリポジトリを足すとき) のとおりにするが、文書の型はそこからは写さない。型はここが正本
-8. マージしたブランチが自動で消えるようにする（[FLOW-10](../rules/workflow.md#flow-10)）。GitHub の Settings の「Automatically delete head branches」を有効にする
-9. `npm run format` で形をそろえ、`npm run check` が通ることを確かめる。テストが 1 つもないと `vitest` は失敗で終わるので、先に 1 つ書く
+8. `npm run format` で形をそろえ、`npm run check` が通ることを確かめる。テストが 1 つもないと `vitest` は失敗で終わるので、先に 1 つ書く
 
 書き換え忘れは、次の 2 つで探す。
 
@@ -65,6 +64,7 @@ rg -n --hidden -g '!.git' -g '!node_modules' -g '*.md' '<!--' .
 | `.githooks/pre-commit` | コミットの前の検査 |
 | `.github/workflows/ci.yml` | CI の検査 |
 | `.github/workflows/release.yml`、`version.yml` | 版とリリースノートを自動で出す（[release/](../release/README.md)）。`{SHA}` と `{版}` は、下の [検査の道具](#検査の道具) で入れるものと同じにする |
+| `.github/workflows/branches.yml` | マージしたブランチを自動で消す（[branches/](../branches/README.md)）。`{SHA}` と `{版}` は上と同じ |
 | `.github/dependabot.yml`、`.npmrc` | 部品の更新と取り込みの守り |
 | [.github/pull_request_template.md](project/.github/pull_request_template.md) | PR の型 |
 | `eslint.config.mjs` | Next.js の ESLint の設定。Next.js を使わないなら書き換える |
