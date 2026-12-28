@@ -52,6 +52,7 @@ function main(args) {
   }
   const config = fileURLToPath(new URL("../.textlintrc.json", import.meta.url));
   const run = spawnSync("npx", ["--no-install", "textlint", "--config", config, "--", ...docs], { stdio: "inherit" });
+  if (run.error) console.error(`textlint を動かせなかった: ${run.error.message}`);
   if (run.status === 0) console.log(`文書 ${docs.length} 件、問題なし`);
   return exitCode(run);
 }
