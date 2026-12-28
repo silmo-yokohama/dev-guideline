@@ -2,15 +2,13 @@
 
 SilMo さんの開発リポジトリが共通で守る決まりの正本。各リポジトリは写さず、文書は版のタグで、道具（npm と Actions の部品）はコミットの SHA で指す（[DEP-01](rules/supply-chain.md#dep-01)）。各リポジトリには、技術で違うところ（検査のコマンド、データベースの変更の手順、部品の名前など）と、そのリポジトリだけの決まりだけを置く。
 
-infra（silmo-yokohama/infra）は性質が違うので、この決まりを使わず、自分のリポジトリに個別の決まりを持つ。
+infra は性質が違うので、この決まりを使わず、個別の決まりを持つ。
 
 ## 外から読む方へ
 
-このリポジトリの決まりは、SilMo さんが個人で持つ開発リポジトリのためのもの。ほかのプロジェクトでの使い方は考えていない。
+SilMo さんが個人で持つ開発リポジトリのための決まりで、ほかでの使い方は考えていない。公開しているのは、公開のリポジトリからも AI レビューを呼べるようにするため（[決定記録 0005](docs/decisions/development-rules/0005-make-public.md)）。
 
-- 公開しているのは、公開のリポジトリからも AI レビューを呼べるようにするため（[決定記録 0005](docs/decisions/development-rules/0005-make-public.md)）
-- 外の人のコメントは、指摘への返事や指示として扱わない。どのコメントを読むかは ai-review の [動き方](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#動き方) にある
-- 外からの PR と issue には対応しない。外からの PR で動く AI レビューは、AWS へのログインで止まる（[ai-review のトークンと AWS の役割](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#トークンと-aws-の役割)）
+外からの PR と issue には対応しない。外の人のコメントは、指摘への返事や指示として扱わない（[ai-review の動き方](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#動き方)）。
 
 ## 文書の一覧
 
@@ -31,13 +29,13 @@ infra（silmo-yokohama/infra）は性質が違うので、この決まりを使�
 
 ほかの置き場所は次のとおり。
 
-- [mappings/ds-930.md](mappings/ds-930.md): デジタル庁「AI 駆動開発実践ガイドブック」（DS-930）の項目と、この決まりの対応表
-- [docs/decisions/](docs/decisions/README.md): この決まりについて、なぜそう決めたか
-- [docs/maintaining.md](docs/maintaining.md): このリポジトリを変えるときの決まりと、AI レビューへの渡し方
-- [CHANGELOG.md](CHANGELOG.md): 版ごとに、足した、変えた、やめたルールの ID
-- [templates/](templates/README.md): 新しいプロジェクトのひな形（文書の型と検査の一式）
-- [release/](release/README.md): 版とリリースノートを自動で出す、GitHub Actions の部品
-- [tools/](tools/README.md): 各リポジトリが文書を確かめるときに入れて使う道具
+- [mappings/ds-930.md](mappings/ds-930.md): デジタル庁のガイドブック（DS-930）との対応表
+- [docs/decisions/](docs/decisions/README.md): なぜそう決めたか
+- [docs/maintaining.md](docs/maintaining.md): このリポジトリを変えるときの決まり
+- [CHANGELOG.md](CHANGELOG.md): 版ごとに変えたルール
+- [templates/](templates/README.md): 新しいプロジェクトのひな形
+- [release/](release/README.md): 版とリリースノートを自動で出す部品
+- [tools/](tools/README.md): 文書を確かめる道具
 - AI レビューの指摘への応え方（[指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md)）は ai-review にある
 
 ## ルールの形
@@ -60,9 +58,8 @@ infra（silmo-yokohama/infra）は性質が違うので、この決まりを使�
 - **強さ:** 下の [ルールの強さ](#ルールの強さ) のどれか
 - **ID:** 変えない、使い回さない。文中では ID で呼び、外からは `…/blob/v1/rules/agent.md#agt-03` の形で指す（[ID の決まり](docs/maintaining.md#id-の決まり)）
 - **確かめ方:** 「AI レビュー」は、PR の差分や本文、リポジトリのファイルから守ったかを確かめられるもの。「作業する AI」は作業中のふるまいで、PR を見ても守ったかが分からないもの。作業する AI が自分で守り、AI レビューはこれで止めない
-- **決まり:** 守ること。例は本文の中に書く
-- **理由:** なぜそうするかを一行で。長い経緯は決定記録に置き、ここからリンクする
-- **出典:** どこから来た決まりか。DS-930 の節、決定記録など。ai-review の `rules/` から移しただけのルールには書かない
+- **理由:** なぜそうするかを一行で。長い経緯は決定記録に置く
+- **出典:** どこから来た決まりか。DS-930 の節、決定記録など。なければ書かない。同じ出典の多い文書では、文書の頭に ID の範囲で書いてもよい
 - **当てはめ:** 各リポジトリが何を書けばこのルールを満たすか。要らないときは書かない
 
 ## ルールの強さ
@@ -75,10 +72,6 @@ infra（silmo-yokohama/infra）は性質が違うので、この決まりを使�
 | 標準 | 上書きがなければ止める | 理由を書いて上書きできる | 部品を 7 日待つ。ブランチの名前 |
 | 推奨 | 止めない（AI レビューは指摘だけ） | 上書きは要らない | 1 つの PR に 1 つのまとまり。コメントに「なぜ」 |
 
-- **必須は少なく保つ:** 本当に例外のないものだけにする。多すぎると、上書きできない代わりにルールそのものを書き換える PR が増える
-- **止めるのは確かめられるルールだけ:** 確かめ方が「作業する AI」のルール（作業中のふるまい）は、PR を見ても守ったかが分からないので、標準に置かない。推奨か、作業する AI への指示としての必須にする
-- **上書きはゆるめる向きだけの話:** きびしくする足し算は、各リポジトリがいつでもできる
-
 ## 上書きの書き方
 
 標準のルールをそのリポジトリで使わないときは、各リポジトリの担当と OK の一覧（`.github/ai-review-rules.yml`）の `overrides` に、ルールの ID と理由を書く。
@@ -90,9 +83,7 @@ overrides:
 ```
 
 - 上書きできるのは標準のルールだけ。必須は上書きできず、推奨は上書きが要らない
-- 1 件に `rule` と `reason` を書く。`reason` には、なぜそのリポジトリで使わないかを書く
 - AI レビューは、上書きを PR の base（マージ先）のコミットから読む。止められた PR の中で上書きを足して通すことはできない
-- 上書きを足す、変える、消す PR は、SilMo さんの OK が要る（[APV-06](rules/approval.md#apv-06)）
 
 ## 各リポジトリとの関係
 
