@@ -5,7 +5,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
-import { changelogProblem } from "./lib/changelog.mjs";
+import { changelogProblem, parseChangelog } from "./lib/changelog.mjs";
 import { firstReleaseNote, isValidTitle, latestVersion, nextVersion, releaseNote, TITLE_TYPES, toTag } from "./lib/version.mjs";
 
 const USAGE = `使い方:
@@ -64,10 +64,13 @@ const latest = latestVersion(git("tag", "--list").split("\n"));
 const tag = latest && toTag(latest);
 
 /** 最後に出した版のファイル。その版になければ undefined @param {string} path */
-const readReleased = (path) => (tag && git("ls-tree", "--name-only", tag, "--", path) ? JSON.parse(git("show", `${tag}:${path}`)) : undefined);
+const readReleased = (path) => (tag && git("ls-tree", "--name-only", tag, "--", path) ? git("show", `${tag}:${path}`) : undefined);
 
 /** 今のファイル。なければ undefined @param {string} path */
-const readCurrent = (path) => (existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined);
+const readCurrent = (path) => (existsSync(path) ? readFileSync(path, "utf8") : undefined);
+
+/** package.json の中身。ファイルがなければ空 @param {string | undefined} text */
+const parseManifest = (text) => (text === undefined ? {} : JSON.parse(text));
 
 /** まだ出していないコミット。古い順。もっと新しい版がもう出ていれば空 @param {string} tip どこまでを見るか */
 function unreleasedCommits(tip) {
@@ -89,10 +92,22 @@ function checkChangelog(version) {
   if (!changelog) return undefined;
   // 場所の書き間違いで、黙って番号を見なくなるのを防ぐ
   const current = readCurrent(changelog);
-  if (!current) return `更新履歴のファイル ${changelog} がない`;
+  if (current === undefined) return `更新履歴のファイル ${changelog} がない`;
   // 最初の版と、ファイルを置いたばかりか移したばかりのときは、比べる元がない。前からある件を、足したものと数えないようにする
   const released = readReleased(changelog);
-  return released && changelogProblem(released, current, version);
+  let after;
+  try {
+    after = parseChangelog(current, changelog);
+  } catch (error) {
+    return error.message;
+  }
+  if (released === undefined) return undefined;
+  try {
+    return changelogProblem(parseChangelog(released, changelog), after, version);
+  } catch {
+    // 出した版のファイルは直せない。読めないからと止めると、形を直す PR も入らなくなる
+    return undefined;
+  }
 }
 
 if (command === "next") {
@@ -107,7 +122,7 @@ if (command === "next") {
   const version = commits.length > 0 ? nextVersion(latest, commits.map(({ title }) => title)) : undefined;
   if (version && command === "verify") report([checkChangelog(version)]);
   if (version && command === "note") {
-    writeFileSync(value, tag ? releaseNote(commits, readReleased("package.json") ?? {}, readCurrent("package.json") ?? {}) : firstReleaseNote(commits));
+    writeFileSync(value, tag ? releaseNote(commits, parseManifest(readReleased("package.json")), parseManifest(readCurrent("package.json"))) : firstReleaseNote(commits));
     console.log(toTag(version));
   }
 }

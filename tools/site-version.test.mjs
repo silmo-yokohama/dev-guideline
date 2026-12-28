@@ -211,6 +211,25 @@ test("PR の検査: 更新履歴に足した番号を確かめる。場所の書
   assert.match(check("fix: 直す", { changelog: "no.json" }).error, /no\.json がない/);
 });
 
+test("PR の検査: 更新履歴の JSON が壊れているか形が違えば、直す所を知らせる", () => {
+  const broken = (text) => {
+    writeFileSync(join(repo, CHANGELOG), text);
+    return check("fix: 直す", { changelog: CHANGELOG });
+  };
+  const syntax = broken('[{"version":"2.0.2"},]');
+  assert.equal(syntax.status, 1);
+  assert.match(syntax.error, /^::error::更新履歴のファイル src\/data\/changelog\.json を JSON として読めない/m);
+  assert.match(broken('{"version":"2.0.2"}').error, /^::error::更新履歴のファイル src\/data\/changelog\.json が配列でない/m);
+});
+
+test("PR の検査: 出した版の更新履歴が違う形でも、今の形が正しければ通す", () => {
+  merge("fix: 前の版 (#2)", { [CHANGELOG]: { items: [] } });
+  git("tag", "v2.0.2");
+  merge("Merge", { [CHANGELOG]: [entry("2.0.3"), entry("2.0.2")] });
+  const { status, error } = check("fix: 更新履歴の形を直す", { changelog: CHANGELOG });
+  assert.deepEqual({ status, error }, { status: 0, error: "" });
+});
+
 test("更新履歴を前から持つサイトでも、最初の版で止まらない", () => {
   git("tag", "--delete", "v2.0.1");
   merge("Merge", { [CHANGELOG]: [entry("1.0.0"), entry("0.2.0"), entry("0.1.0")] });
