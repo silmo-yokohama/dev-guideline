@@ -137,6 +137,7 @@ for (const [value, expected] of [
   ["SCR-dishes, PRC-add", "ID"],
   ["arc-x", "ID"],
   ["全体の並び", undefined],
+  ["docs/a.md を見る", undefined],
   ["並び順は docs/a.md と同じ", undefined],
   ["画面 SCR-dishes の並び", undefined],
 ]) {
