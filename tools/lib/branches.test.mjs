@@ -1,7 +1,7 @@
 // 仕様: branches/README.md#消すブランチ
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { finishedBranches } from "./branches.mjs";
+import { dropKey, finishedBranches, isDropKey } from "./branches.mjs";
 
 const DAY = 24 * 60 * 60;
 const NOW = 1_000 * DAY;
@@ -44,6 +44,12 @@ test("main に全部入っていても、切ったばかりのものと、これ
 
 test("main にないコミットがあり、PR もないブランチは残す", () => {
   assert.deepEqual(names([branch("memo")]), []);
+});
+
+test("drop に書けるのは、名前と 40 桁の SHA をつないだものだけ", () => {
+  const sha = "0123456789abcdef0123456789abcdef01234567";
+  assert.ok(isDropKey(dropKey({ name: "feat/x@2", sha })));
+  for (const entry of ["feat/x", `feat/x@${sha.slice(0, 7)}`, sha, `@${sha}`]) assert.ok(!isDropKey(entry), entry);
 });
 
 test("名前と先頭の SHA を指したものは、条件に当たらなくても消す。先頭が違えば残す", () => {

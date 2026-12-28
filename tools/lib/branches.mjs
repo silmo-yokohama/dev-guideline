@@ -17,6 +17,9 @@ const isRelease = (/** @type {string} */ name) => name.startsWith("release/");
 /** drop に書く形。先頭まで指すので、見たときから動いたブランチには当たらない @param {{ name: string, sha: string }} branch */
 export const dropKey = ({ name, sha }) => `${name}@${sha}`;
 
+/** dropKey の形か。短い SHA や名前だけでは、見たものと同じかを確かめられない @param {string} entry */
+export const isDropKey = (entry) => /^.+@[0-9a-f]{40}$/.test(entry);
+
 /**
  * 使い終わったブランチと、その理由
  * @param {{ branches: Branch[], pulls: Pull[], defaultBranch: string, keep: string[], drop?: string[], now: number }} input

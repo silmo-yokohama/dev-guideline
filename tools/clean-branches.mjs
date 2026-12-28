@@ -7,7 +7,7 @@ import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { dropKey, finishedBranches } from "./lib/branches.mjs";
+import { dropKey, finishedBranches, isDropKey } from "./lib/branches.mjs";
 
 const USAGE = `使い方:
   clean-branches {持ち主/リポジトリ}  使い終わったブランチを消す
@@ -29,8 +29,7 @@ function readArgs() {
     });
     const names = (/** @type {string} */ text) => text.split(/\s+/).filter(Boolean);
     const drop = names(values.drop);
-    // 短い SHA や名前だけでは、見たものと同じかを確かめられない
-    if (drop.some((entry) => !/^.+@[0-9a-f]{40}$/.test(entry))) return {};
+    if (!drop.every(isDropKey)) return {};
     // --keep の名前を引用符で囲み忘れると、2 つ目からがここに来る。黙って捨てると、残すはずのものを消してしまう
     if (positionals.length !== 1) return {};
     return { repo: positionals[0], dryRun: values["dry-run"], keep: names(values.keep), drop };
