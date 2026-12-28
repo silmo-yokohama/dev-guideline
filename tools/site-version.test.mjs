@@ -230,6 +230,13 @@ test("PR の検査: 出した版の更新履歴が違う形でも、今の形が
   assert.deepEqual({ status, error }, { status: 0, error: "" });
 });
 
+test("PR の検査: 更新履歴の番号に改行があっても、別のコマンドとして出さない", () => {
+  merge("Merge", { [CHANGELOG]: [entry("9%\r\n::notice::なりすまし"), entry("2.0.1")] });
+  const { status, error } = check("fix: 直す", { changelog: CHANGELOG });
+  assert.equal(status, 1);
+  assert.deepEqual(error.trim().split(/[\r\n]+/), ["::error::更新履歴のいちばん上の番号が 9%25%0D%0A::notice::なりすまし になっている。2.0.2 に直す"]);
+});
+
 test("更新履歴を前から持つサイトでも、最初の版で止まらない", () => {
   git("tag", "--delete", "v2.0.1");
   merge("Merge", { [CHANGELOG]: [entry("1.0.0"), entry("0.2.0"), entry("0.1.0")] });

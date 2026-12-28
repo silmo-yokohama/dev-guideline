@@ -23,7 +23,8 @@ const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 /** 直すことがあれば知らせて、失敗で終わる @param {(string | undefined)[]} problems */
 function report(problems) {
   for (const problem of problems.filter(Boolean)) {
-    console.error(`::error::${problem}`);
+    // 更新履歴の文字が入りうるので、改行のあとを別のコマンドとして読ませない（GitHub Actions の決まりの置き換え）
+    console.error(`::error::${problem.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`);
     process.exitCode = 1;
   }
 }
