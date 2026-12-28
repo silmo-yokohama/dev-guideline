@@ -67,7 +67,9 @@ test("土台のファイルの一覧が、ひな形と ai-review から写すも
   assert.deepEqual(BASE.filter((f) => !files.has(f)), []);
 });
 
-// Vercel は、当たる決まりのどれかが true ならデプロイし、どれにも当たらないブランチもデプロイする
+// Vercel は、当たる決まりのどれかが true ならデプロイし、どれにも当たらないブランチもデプロイする。
+// 出どころ: https://vercel.com/docs/project-configuration/git-configuration の「Branches matching multiple rules」と git.deploymentEnabled の既定。
+// 期待値は FLOW-15（main と release だけ）と FLOW-03（release の名前の形）から取る
 test("ひな形の vercel.json は、main と release だけをデプロイする", () => {
   const { deploymentEnabled } = JSON.parse(readFileSync(join(source, "vercel.json"), "utf8")).git;
   const deploys = (branch) => {
