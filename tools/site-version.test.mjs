@@ -227,7 +227,8 @@ test("PR の検査: 出した版の更新履歴が違う形でも、今の形が
   git("tag", "v2.0.2");
   merge("Merge", { [CHANGELOG]: [entry("2.0.3"), entry("2.0.2")] });
   const { status, error } = check("fix: 更新履歴の形を直す", { changelog: CHANGELOG });
-  assert.deepEqual({ status, error }, { status: 0, error: "" });
+  assert.equal(status, 0);
+  assert.match(error, /^::warning::v2\.0\.2 の更新履歴を読めないので、番号を見ない/);
 });
 
 test("PR の検査: 更新履歴の番号に改行があっても、別のコマンドとして出さない", () => {

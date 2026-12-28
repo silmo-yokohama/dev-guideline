@@ -27,6 +27,8 @@ for (const [heading, expected] of [
   ["① 準備", "-準備"],
   ["か\u3099く", "か\u3099く"],
   ["第Ⅱ章", "第ⅱ章"],
+  // Ⓐ は記号の仲間だが、GitHub は消さない
+  ["Ⓐ 案", "ⓐ-案"],
 ]) {
   test(`見出し「${heading}」の目印`, () => assert.equal(slug(heading), expected));
 }

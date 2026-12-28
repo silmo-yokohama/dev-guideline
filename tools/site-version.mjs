@@ -20,11 +20,13 @@ const USAGE = `使い方:
 /** @param {string[]} args */
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
+/** 更新履歴の文字が入りうるので、改行のあとを別のコマンドとして読ませない（GitHub Actions の決まりの置き換え） @param {string} text */
+const escapeCommand = (text) => text.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A");
+
 /** 直すことがあれば知らせて、失敗で終わる @param {(string | undefined)[]} problems */
 function report(problems) {
   for (const problem of problems.filter(Boolean)) {
-    // 更新履歴の文字が入りうるので、改行のあとを別のコマンドとして読ませない（GitHub Actions の決まりの置き換え）
-    console.error(`::error::${problem.replaceAll("%", "%25").replaceAll("\r", "%0D").replaceAll("\n", "%0A")}`);
+    console.error(`::error::${escapeCommand(problem)}`);
     process.exitCode = 1;
   }
 }
@@ -105,8 +107,9 @@ function checkChangelog(version) {
   if (released === undefined) return undefined;
   try {
     return changelogProblem(parseChangelog(released, changelog), after, version);
-  } catch {
+  } catch (error) {
     // 出した版のファイルは直せない。読めないからと止めると、形を直す PR も入らなくなる
+    console.error(`::warning::${escapeCommand(`${tag} の更新履歴を読めないので、番号を見ない。${error.message}`)}`);
     return undefined;
   }
 }

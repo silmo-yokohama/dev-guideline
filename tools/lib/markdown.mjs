@@ -23,7 +23,7 @@ export function stripFences(text) {
 
 /**
  * GitHub が見出しから作る目印に近いものを作る。残すのは、文字、結合文字、10 進の数字、_ の仲間、- だけで、半角の空白を - に変える。
- * ① のような記号の数字と、全角の空白は消える（github-slugger が GitHub の表示から取った見本で確かめた）
+ * ① のような記号の数字と、全角の空白は消え、Ⓐ のような丸の中の英字は残る（github-slugger が GitHub の表示から取った見本で確かめた）
  */
 export function slug(text) {
   return text

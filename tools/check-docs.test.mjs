@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { checkDocs, hookErrors, repoFiles } from "./check-docs.mjs";
+import { checkDocs, hookErrors, placeKind, repoFiles } from "./check-docs.mjs";
 
 /** 問題のないリポジトリ。各テストは、ここから 1 か所だけを変える */
 const GOOD = {
@@ -100,16 +100,47 @@ test("コードの「仕様:」は、先頭のコメントでは全部を、コ�
   assert.equal(refs, 4);
 });
 
-for (const [title, file, text] of [
-  ["Python の説明の文のあと", "scripts/x.py", '"""説明"""\n# 仕様: SCR-none\n'],
-  ["行の頭に * のないコメントのあと", "src/x.css", "/*\n説明\n*/\n/* 仕様: SCR-none */\n"],
-  ["設定の 1 行目のあと", "ci.yml", "name: ci\n# 仕様: SCR-dishes, SCR-none\n"],
+// 先頭のコメントと見なせない所でも、指す先のつもりで書いた行は、書き間違いまで確かめる
+for (const [title, file, text, message] of [
+  ["Python の説明の文のあとの ID", "scripts/x.py", '"""説明"""\n# 仕様: SCR-none\n', /SCR-none がどこにもない/],
+  ["行の頭に * のないコメントのあとの ID", "src/x.css", "/*\n説明\n*/\n/* 仕様: SCR-none */\n", /SCR-none がどこにもない/],
+  ["設定の 1 行目のあとの ID の並び", "ci.yml", "name: ci\n# 仕様: SCR-dishes, SCR-none\n", /SCR-none がどこにもない/],
+  ["読点で区切った ID", "scripts/x.py", '"""説明"""\n# 仕様: SCR-dishes、SCR-dishes\n', /書き方が違う/],
+  ["空白のないカンマで区切った ID", "src/x.ts", 'import a from "a";\n// 仕様: SCR-dishes,SCR-dishes\n', /書き方が違う/],
+  ["小文字の ID", "src/x.ts", 'import a from "a";\n// 仕様: scr-dishes\n', /書き方が違う「scr-dishes」/],
+  ["全角のコロン", "src/x.ts", 'import a from "a";\n// 仕様：SCR-dishes\n', /半角で書く/],
+  ["ない文書", "src/x.ts", 'import a from "a";\n// 仕様: docs/development/none.md\n', /none\.md がない/],
 ]) {
-  test(`先頭のコメントと見なせない所でも、ID だけの行なら確かめる: ${title}`, () => {
+  test(`コードが始まったあとでも止める: ${title}`, () => {
     const { errors } = run({ [file]: text });
+    assert.match(errors.join("\n"), message);
     assert.equal(errors.length, 1, errors.join("\n"));
-    assert.match(errors[0], /SCR-none がどこにもない/);
   });
+}
+
+test("コードが始まったあとの「全体」、外の文書、説明の文は止めない", () => {
+  const { errors } = run({ "src/x.ts": 'import a from "a";\n// 仕様: 全体\n// 仕様: https://example.com/a.md\n// 仕様: 並び順は docs/none.md と同じ\n' });
+  assert.deepEqual(errors, []);
+});
+
+for (const line of ['"use strict";', "'use client'", '"use client"; // 画面で動く', '"use cache: remote";', '@charset "utf-8";']) {
+  test(`「${line}」のあとも、先頭のコメントとして書き方の違いを知らせる`, () => {
+    const { errors } = run({ "src/x.ts": `${line}\n// 仕様: 一覧の画面\n` });
+    assert.match(errors.join("\n"), /書き方が違う「一覧の画面」/);
+  });
+}
+
+for (const [value, expected] of [
+  ["全体", "全体"],
+  ["https://example.com/a.md", "URL"],
+  ["docs/a.md#決まり", "場所"],
+  ["SCR-dishes, PRC-add", "ID"],
+  ["arc-x", "ID"],
+  ["全体の並び", undefined],
+  ["並び順は docs/a.md と同じ", undefined],
+  ["画面 SCR-dishes の並び", undefined],
+]) {
+  test(`「仕様: ${value}」の指し方は ${expected ?? "説明の文"}`, () => assert.equal(placeKind(value), expected));
 }
 
 test("コードの囲み、決定記録、archive の中の書き方は止めない", () => {
