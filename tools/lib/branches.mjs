@@ -14,6 +14,9 @@ const isRelease = (/** @type {string} */ name) => name.startsWith("release/");
  * @typedef {{ number: number, open: boolean, merged: boolean, dependabot: boolean, base: string, head: string, headSha: string, sameRepo: boolean }} Pull
  */
 
+/** drop に書く形。先頭まで指すので、見たときから動いたブランチには当たらない @param {{ name: string, sha: string }} branch */
+export const dropKey = ({ name, sha }) => `${name}@${sha}`;
+
 /**
  * 使い終わったブランチと、その理由
  * @param {{ branches: Branch[], pulls: Pull[], defaultBranch: string, keep: string[], drop?: string[], now: number }} input
@@ -28,7 +31,7 @@ export function finishedBranches({ branches, pulls, defaultBranch, keep, drop = 
 
   /** @param {Branch} branch */
   const reasonFor = ({ name, sha, committedAt, contained }) => {
-    if (chosen.has(`${name}@${sha}`)) return "名前を指して消す";
+    if (chosen.has(dropKey({ name, sha }))) return "名前を指して消す";
     // 先頭のコミットまで比べる。マージのあとに足したコミットは、どこにも入っていないため
     const closed = own.filter((pull) => !pull.open && pull.head === name && pull.headSha === sha);
     const merged = closed.find((pull) => pull.merged);

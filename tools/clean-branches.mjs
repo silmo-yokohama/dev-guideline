@@ -7,7 +7,7 @@ import { appendFileSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { finishedBranches } from "./lib/branches.mjs";
+import { dropKey, finishedBranches } from "./lib/branches.mjs";
 
 const USAGE = `使い方:
   clean-branches {持ち主/リポジトリ}  使い終わったブランチを消す
@@ -123,8 +123,8 @@ try {
 
   say(`${dryRun ? "消すブランチ" : "消したブランチ"}: ${done.length} 本。残るブランチ: ${branches.length - done.length} 本\n`);
   // 人が決めたものが残ったのに、気づかないままになるのを防ぐ。読んだあとに動いたものも、ここに入る
-  const missed = drop.filter((entry) => !done.some(({ name, sha }) => entry === `${name}@${sha}`));
-  for (const entry of missed) {
+  const removed = new Set(done.map(dropKey));
+  for (const entry of drop.filter((key) => !removed.has(key))) {
     console.error(`::error::${entry} は、ないか、先頭が動いたか、まだ使っているので消さない`);
     process.exitCode = 1;
   }
