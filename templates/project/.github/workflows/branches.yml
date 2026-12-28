@@ -1,0 +1,30 @@
+# 仕様: docs/development/workflow.md#使い終わったブランチ
+# PR をマージしたら、使い終わったブランチを消す。中身は共通の部品にある
+name: Branches
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions: {}
+
+# 同時に動かさない。待っている実行が置き換えられても、次の実行がまとめて消す
+concurrency:
+  group: branches
+
+jobs:
+  clean:
+    # フォークからの PR では、書き込みの権限が渡らないので動かさない。その分も次の実行が消す
+    if: github.event.pull_request.merged && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # ブランチを消すため。ブランチへの push もできる権限なので、このジョブにほかのステップを足さない
+      contents: write
+      # 開いている PR が使うブランチを残すため
+      pull-requests: read
+    steps:
+      - uses: silmo-yokohama/dev-guideline/branches@{SHA} # {版。例: v1.0.19}
+        # 使い終わっていても残すブランチがあれば、名前を空白で区切って書く。なければ消す
+        with:
+          keep: "{残すブランチの名前}"

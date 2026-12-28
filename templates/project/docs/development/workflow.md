@@ -27,6 +27,12 @@ FLOW-16 を始めた。main が変わるたびに、[release.yml](../../.github/
 - **PR の題:** `種類: 変えたこと` の形にする。そのままリリースノートになるので、あとで読んで分かる文にする。形が違うと [version.yml](../../.github/workflows/version.yml) の検査で落ちる
 - **更新履歴:** {版ごとの更新履歴の画面があれば、JSON の場所と足し方。なければ「版ごとの更新履歴の画面はない」}
 
+## 使い終わったブランチ
+
+PR をマージすると、[branches.yml](../../.github/workflows/branches.yml) がそのブランチを消す。消すものと戻し方は、共通の [使い終わったブランチを消す部品](https://github.com/silmo-yokohama/dev-guideline/blob/v1/branches/README.md) にある。
+
+- **残すブランチ:** {`keep` に書いた名前と、残すわけ。なければ「なし」}
+
 ## データベースの変更
 
 <!-- データベースがなければ節ごと消す。migration の名前、足し方、設計書と型の直し方、適用の手順 -->

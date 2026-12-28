@@ -28,3 +28,4 @@ ai-review にいたころの決定記録（0001〜0007）は、ai-review の [�
 | [0014](development-rules/0014-shared-release-action.md) | 版とリリースノートを出す仕組みを、共通の部品として呼ぶ | 決定 | [release/](../../release/README.md) |
 | [0015](development-rules/0015-who-operates.md) | 取り返しのつく操作は AI がする | 決定 | [ROLE-02、ROLE-04](../../rules/roles.md#role-02)、[AGT-02](../../rules/agent.md#agt-02)、[APV-05](../../rules/approval.md#apv-05)、[FLOW-10、FLOW-11](../../rules/workflow.md#flow-10) |
 | [0016](development-rules/0016-batch-data-into-release.md) | 自動で増えるデータは、release へまとめて取り込む | 決定 | [FLOW-14](../../rules/workflow.md#flow-14) |
+| [0017](development-rules/0017-delete-merged-branches.md) | マージしたブランチを、GitHub Actions がすぐ消す | 決定 | [branches/](../../branches/README.md) |

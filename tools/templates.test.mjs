@@ -78,8 +78,8 @@ test("ひな形の vercel.json は、main と release だけをデプロイす�
   for (const branch of ["fix", "feat/x", "claude/a-b", "dependabot/npm_and_yarn/next-16.5.2", "feat/release/x"]) assert.ok(!deploys(branch), branch);
 });
 
-test("ひな形のワークフローが呼ぶ release/ の部品が、このリポジトリにある", () => {
-  for (const name of ["release.yml", "version.yml"]) {
+test("ひな形のワークフローが呼ぶ部品が、このリポジトリにある", () => {
+  for (const name of ["release.yml", "version.yml", "branches.yml"]) {
     const [, path] = readFileSync(join(source, ".github/workflows", name), "utf8").match(/uses: silmo-yokohama\/dev-guideline\/(\S+)@\{SHA\} #/);
     assert.ok(existsSync(fileURLToPath(new URL(`../${path}/action.yml`, import.meta.url))), path);
   }

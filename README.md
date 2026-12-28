@@ -27,14 +27,15 @@ SilMo さんが個人で持つ開発リポジトリのための決まりで、�
 | [rules/nextjs.md](rules/nextjs.md) | NEXT | Next.js のフォルダ、使ってよい向き、部品の分け方。使うリポジトリだけ |
 | [rules/cost.md](rules/cost.md) | COST | お金 |
 
-ほかの置き場所は次のとおり。
+ほかは次のとおり。
 
 - [mappings/ds-930.md](mappings/ds-930.md): デジタル庁のガイドブック（DS-930）との対応表
 - [docs/decisions/](docs/decisions/README.md): なぜそう決めたか
-- [docs/maintaining.md](docs/maintaining.md): このリポジトリを変えるときの決まり
+- [docs/maintaining.md](docs/maintaining.md): ここを変えるときの決まり
 - [CHANGELOG.md](CHANGELOG.md): 版ごとに変えたルール
 - [templates/](templates/README.md): 新しいプロジェクトのひな形
-- [release/](release/README.md): 版とリリースノートを自動で出す部品
+- [release/](release/README.md): 版を出す部品
+- [branches/](branches/README.md): ブランチを消す部品
 - [tools/](tools/README.md): 文書を確かめる道具
 - AI レビューの指摘への応え方（[指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md)）は ai-review にある
 
