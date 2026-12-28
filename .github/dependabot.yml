@@ -15,9 +15,14 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: github-actions
-    directory: /
+    # / は .github/workflows/ を見る。action.yml の中の部品は、置いたフォルダを並べないと上がらない
+    directories: [/, /release, /release/check]
     schedule:
       interval: weekly
       timezone: Asia/Tokyo
     cooldown:
       default-days: 7
+    # いくつものフォルダで使う checkout は、1 本の PR でまとめて上げる
+    groups:
+      checkout:
+        patterns: [actions/checkout]

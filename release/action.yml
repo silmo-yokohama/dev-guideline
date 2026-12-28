@@ -16,8 +16,9 @@ inputs:
 runs:
   using: composite
   steps:
-    # 履歴とタグが欠けると版をまちがえるので、呼ぶ側に任せず、ここで全部取る
-    - uses: actions/checkout@v7
+    # 履歴とタグが欠けると版をまちがえるので、呼ぶ側に任せず、ここで全部取る。
+    # 呼ぶ側がこの action を SHA で固定すれば動く中身が全部決まるよう、中の部品も、公式のものだが SHA で固定する
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
         persist-credentials: false

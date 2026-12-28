@@ -14,8 +14,8 @@ inputs:
 runs:
   using: composite
   steps:
-    # main にたまった分と、最後に出した版のタグを読むため
-    - uses: actions/checkout@v7
+    # main にたまった分と、最後に出した版のタグを読むため。SHA で固定するわけは ../action.yml にある
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
         fetch-depth: 0
         persist-credentials: false
