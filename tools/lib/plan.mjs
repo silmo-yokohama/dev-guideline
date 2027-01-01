@@ -1,7 +1,12 @@
 // 仕様: tools/README.md
-// 計画（docs/roadmap.md）で、OK と土台を飛ばしていないかを確かめる（ROLE-11、ROLE-12）。
-// 順番の全部は見ない。見るのは、飛ばすとやり直しが大きい「計画の OK」と「土台」だけ。Node の標準だけで動く。
+// 計画（docs/roadmap.md）で、OK と土台を飛ばしていないか（ROLE-11、ROLE-12）と、release にためるタスクを main へ直接入れていないか（FLOW-14）を確かめる。
+// 順番の全部は見ない。見るのは、飛ばすとやり直しが大きい「計画の OK」と「土台」、タスクの「入れ先」だけ。Node の標準だけで動く。
 import { stripFences } from "./markdown.mjs";
+
+/** 計画の場所 */
+export const PLAN = "docs/roadmap.md";
+/** 版を出すワークフローの場所 */
+export const PUBLISHER = ".github/workflows/release.yml";
 
 const STARTED = new Set(["作業中", "完了"]);
 export const STATES = new Set([...STARTED, "", "やめた"]);
@@ -15,7 +20,7 @@ const cells = (line) => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).m
 /**
  * 「作る順番」の表を読む
  * @param {string[]} lines コードの囲みを外した行
- * @returns {{ names: string[], rows: { at: string, id: string, base: boolean, text: string, state: string, target: string | undefined }[] }}
+ * @returns {{ names: string[], rows: { at: string, id: string, work: string, base: boolean, text: string, state: string, target: string | undefined }[] }}
  */
 function planTable(lines) {
   const start = lines.findIndex((l) => /^## 作る順番\s*$/.test(l));
@@ -28,7 +33,7 @@ function planTable(lines) {
     const row = cells(lines[i]);
     // 「完了（#3）」のような添え書きは外して比べる
     const state = (row[column] ?? "").replace(/\s*[（(].*$/, "");
-    rows.push({ at: `docs/roadmap.md:${i + 1}`, id: row[0], base: (row[work] ?? "").startsWith("土台"), text: row.join(" "), state, target: to < 0 ? undefined : (row[to] ?? "").replaceAll("`", "") });
+    rows.push({ at: `${PLAN}:${i + 1}`, id: row[0], work: row[work] ?? "", base: (row[work] ?? "").startsWith("土台"), text: row.join(" "), state, target: to < 0 ? undefined : (row[to] ?? "").replaceAll("`", "") });
   }
   return { names, rows };
 }
@@ -41,8 +46,6 @@ const toLines = (text) => stripFences(text.replace(/\r\n/g, "\n"));
 
 const ENDED = new Set(["完了", "やめた"]);
 const RELEASE = /^release\/[^\s/]+/;
-/** 版を出すワークフローの場所 */
-const PUBLISHER = ".github/workflows/release.yml";
 
 /**
  * release にためるタスクが、release を通らずに main へ入ろうとしていないかを確かめる（FLOW-14）
@@ -58,12 +61,15 @@ export function targetErrors({ before, after, head, startsReleases }) {
   const lines = toLines(after);
   if (approval(lines) === undefined) return [];
   const { rows } = planTable(lines);
-  const old = new Map(planTable(toLines(before)).rows.map((row) => [row.id, row]));
+  const old = planTable(toLines(before)).rows;
+  const works = new Set(rows.map((row) => row.work));
+  // 番号を振り直しても、中身を書き直しても、同じタスクの前の行を見つける。中身がほかの番号へ移った行は、番号が同じでも別のタスク
+  const previous = (row) => old.find((o) => o.id === row.id && o.work === row.work) ?? old.find((o) => o.work === row.work) ?? old.find((o) => o.id === row.id && !works.has(o.work));
   // main でもう始まっているタスクは、release が入ったあとの続きなので見ない
-  const moved = rows.filter((row) => STARTED.has(row.state) && !STARTED.has(old.get(row.id)?.state));
+  const moved = rows.filter((row) => STARTED.has(row.state) && !STARTED.has(previous(row)?.state));
   // 同じ PR で入れ先を書き換えても、前の入れ先で見る
   const errors = moved.flatMap((row) => {
-    const target = [old.get(row.id)?.target, row.target].find((to) => RELEASE.test(to ?? ""));
+    const target = [previous(row)?.target, row.target].find((to) => RELEASE.test(to ?? ""));
     return target ? [`${row.at}: ${row.id} の入れ先は ${target}。main ではなく、そこへ PR を出す（FLOW-14）`] : [];
   });
   const waiting = rows.some((row) => RELEASE.test(row.target ?? "") && row.state === "");
@@ -82,13 +88,13 @@ export function planErrors(text, files) {
   const ok = approval(lines);
   if (ok === undefined) return [];
   const { names, rows } = planTable(lines);
-  if (!names.includes("状態") || !names.includes("中身")) return ["docs/roadmap.md: 計画に、「中身」と「状態」の列がある「作る順番」の表がない（ROLE-11）"];
+  if (!names.includes("状態") || !names.includes("中身")) return [`${PLAN}: 計画に、「中身」と「状態」の列がある「作る順番」の表がない（ROLE-11）`];
   const base = rows.filter((r) => r.base);
-  if (base.length === 0) return ["docs/roadmap.md: 「作る順番」に、「土台」で始まる行がない（ROLE-11）"];
+  if (base.length === 0) return [`${PLAN}: 「作る順番」に、「土台」で始まる行がない（ROLE-11）`];
   const errors = rows.filter((r) => !STATES.has(r.state)).map((r) => `${r.at}: 状態「${r.state}」は使えない。空、作業中、完了、やめたのどれかにする（ROLE-11）`);
   // 終わっていないタスクの入れ先を決めずに始めると、全部が main へ入り、公開の前に版が上がる
   for (const r of rows.filter((row) => !ENDED.has(row.state))) {
-    if (r.target === undefined) { errors.push("docs/roadmap.md: 「作る順番」に「入れ先」の列がない。main か release/名前 を書く（FLOW-14）"); break; }
+    if (r.target === undefined) { errors.push(`${PLAN}: 「作る順番」に「入れ先」の列がない。main か release/名前 を書く（FLOW-14）`); break; }
     if (!/^main(?:$|[。（(\s])/.test(r.target) && !RELEASE.test(r.target)) errors.push(`${r.at}: 入れ先「${r.target}」は使えない。main か release/名前 にする（FLOW-14）`);
   }
   const started = rows.filter((r) => STARTED.has(r.state));

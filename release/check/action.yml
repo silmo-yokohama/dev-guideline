@@ -1,7 +1,7 @@
 # 仕様: release/README.md
-# main へ出す PR で呼び、題の形と、サイトの更新履歴に足した番号を確かめる。読むだけなので、呼ぶ側のジョブは contents: read でよい
+# main へ出す PR で呼び、題の形、サイトの更新履歴に足した番号、計画のタスクの入れ先を確かめる。読むだけなので、呼ぶ側のジョブは contents: read でよい
 name: site release check
-description: PR の題の形と、サイトの更新履歴に足した番号を確かめる
+description: PR の題の形、サイトの更新履歴に足した番号、計画のタスクの入れ先を確かめる
 
 inputs:
   changelog:

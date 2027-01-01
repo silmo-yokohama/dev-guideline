@@ -39,7 +39,7 @@
 - 「まだ公開していない」「見る人に影響がない」を理由に、release にためるものを main へ出すこと
 - 計画の「入れ先」を、自分の判断で書き換えること。変えたいときは、始める前に SilMo さんへ聞く
 
-計画のタスクの出し先が違うと、[version.yml](../../.github/workflows/version.yml) の検査で落ちる。計画にない変更は、検査では見つからないので、自分で確かめる。
+release にためるタスクを main へ出すと、[version.yml](../../.github/workflows/version.yml) の検査で落ちる（[計画のタスクの入れ先](https://github.com/silmo-yokohama/dev-guideline/blob/v1/release/README.md#計画のタスクの入れ先)）。ほかの出し先の違いと、計画にない変更は、検査では見つからない。自分で確かめる。
 
 ## OK が要る変更の当てはめ
 
@@ -57,7 +57,7 @@ FLOW-16 を始めた。main が変わるたびに、`.github/workflows/release.y
 - **タグが付くとき:** main に PR が入ったときだけ。1 回で 1 つ付く。release に入れたときは付かない。ためた分は、release が main へ入ったときに、まとめて 1 つの版になる
 - **タグを付けるもの:** `release.yml` だけ。手で付けない、付け替えない、消さない
 - **最初の版:** 1.0.0。新しいアプリでは、`release/v1` が main へ入ったときに出す。そのため、`release.yml` は土台の PR に入れず、`release/v1` へ出す最初の PR で足す
-- **上げる所:** main へ出す PR の題で決まる。`feat!:` は大きい版（作り直しなど）、`feat:` は中の版（機能や画面の追加）、ほかは小さい版
+- **上げる所:** main へ出す PR の題で決まる（[版の決め方](https://github.com/silmo-yokohama/dev-guideline/blob/v1/release/README.md#版の決め方)）
 - **番号の正本:** Git のタグ。`package.json` に `version` は書かない
 - **PR の題:** `種類: 変えたこと` の形にする。そのままリリースノートになるので、あとで読んで分かる文にする。形が違うと [version.yml](../../.github/workflows/version.yml) の検査で落ちる
 - **更新履歴:** {版ごとの更新履歴の画面があれば、JSON の場所と足し方。なければ「版ごとの更新履歴の画面はない」}

@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { changelogProblem, parseChangelog } from "./lib/changelog.mjs";
-import { targetErrors } from "./lib/plan.mjs";
+import { PLAN, PUBLISHER, targetErrors } from "./lib/plan.mjs";
 import { firstReleaseNote, isValidTitle, latestVersion, nextVersion, releaseNote, TITLE_TYPES, toTag } from "./lib/version.mjs";
 
 const USAGE = `使い方:
@@ -123,10 +123,10 @@ function checkTarget() {
   /** @param {string} path */
   const readFork = (path) => (git("ls-tree", "--name-only", fork, "--", path) ? git("show", `${fork}:${path}`) : "");
   return targetErrors({
-    before: readFork("docs/roadmap.md"),
-    after: readCurrent("docs/roadmap.md") ?? "",
+    before: readFork(PLAN),
+    after: readCurrent(PLAN) ?? "",
     head,
-    startsReleases: existsSync(".github/workflows/release.yml") && !readFork(".github/workflows/release.yml"),
+    startsReleases: existsSync(PUBLISHER) && !readFork(PUBLISHER),
   });
 }
 
