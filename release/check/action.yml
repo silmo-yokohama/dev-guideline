@@ -27,5 +27,6 @@ runs:
         # 題は誰でも書けるので、コマンドに埋め込まず、環境変数で渡す
         PR_TITLE: ${{ inputs.title || github.event.pull_request.title }}
         BASE_REF: ${{ github.base_ref }}
+        HEAD_REF: ${{ github.head_ref }}
         CHANGELOG: ${{ inputs.changelog }}
-      run: node "${GITHUB_ACTION_PATH}/../../tools/site-version.mjs" check --base "origin/${BASE_REF}" --changelog "${CHANGELOG}" -- "${PR_TITLE}"
+      run: node "${GITHUB_ACTION_PATH}/../../tools/site-version.mjs" check --base "origin/${BASE_REF}" --head "${HEAD_REF}" --changelog "${CHANGELOG}" -- "${PR_TITLE}"

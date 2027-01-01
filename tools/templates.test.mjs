@@ -31,7 +31,7 @@ const checkFilled = (edit = () => {}) => {
       writeFileSync(join(root, file), text);
     }
     edit(root);
-    return checkDocs(root, files);
+    return checkDocs(root, files.filter((f) => existsSync(join(root, f))));
   } finally {
     rmSync(root, { recursive: true });
   }
@@ -56,6 +56,10 @@ test("ひな形を埋めたものが check-docs を通る", () => {
 
 test("ひな形の計画で、土台が完了なら次のタスクを始められる", () => {
   assert.deepEqual(checkFilled(fillPlan("2026-12-23", { T1: "完了", T2: "作業中" })).errors, []);
+});
+
+test("土台に release.yml を入れなくても check-docs を通る", () => {
+  assert.deepEqual(checkFilled((root) => rmSync(join(root, ".github/workflows/release.yml"))).errors, []);
 });
 
 test("ひな形の計画で、OK の前に始めると止める", () => {

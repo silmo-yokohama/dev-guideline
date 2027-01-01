@@ -10,6 +10,7 @@
 2. [project/](project/) の中身を、`.` で始まるファイルも含めて上書きで写す。計画（`docs/roadmap.md`）や仕様書など、もう書いた文書は上書きしない
 3. 要らない文書を消す。どれを書くかは [DOC-16](../rules/docs.md#doc-16) の表にある
 4. `{…}` を書き換え、`<!-- -->` の案内を消す。`overview.md` の目的から書き始める
+   - 新しいアプリでは、`.github/workflows/release.yml` を土台の PR に入れない。`release/v1` の最初の PR で足す。土台と一緒に入れると、公開の前に 1.0.0 が出る。最初の 1.0.0 は、`release/v1` が main へ入ったときに出る
 5. [検査の道具](#検査の道具) を入れ、[公開と非公開の違い](#公開と非公開の違い) に合わせて消す
 6. `.githooks/pre-commit` に実行の権限があるかを確かめ、`git config core.hooksPath .githooks` を打つ
 7. AI レビューを足す。ai-review の [新しいリポジトリを足すとき](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#新しいリポジトリを足すとき) のとおりにするが、文書の型はそこからは写さない。型はここが正本
