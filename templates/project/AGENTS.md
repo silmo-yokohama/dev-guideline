@@ -63,4 +63,6 @@ clone したら、部品を入れて、コミットの前の検査を有効に�
 
 共通の決まりのうち、特に [変更の進め方](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md)、[仕様書と設計書の決まり](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-04)、[作業する AI の決まり](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/agent.md)、[秘密](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/secrets.md)、[お金](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/cost.md) を守る。このリポジトリだけのものは次のとおり。
 
+- **ブランチ:** 書き始める前に、[ブランチの運用](docs/development/workflow.md#ブランチの運用) で PR の出し先を決める。公開の前でも、release にためるものを main へ出さない
+- **タグ:** main に入ると自動で付く。手で付けない、消さない（[版とリリースノート](docs/development/workflow.md#版とリリースノート)）
 - {このリポジトリだけのもの}

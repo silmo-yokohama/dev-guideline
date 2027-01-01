@@ -1,11 +1,11 @@
 // 仕様: tools/README.md
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BASE, planErrors } from "./plan.mjs";
+import { BASE, planErrors, targetErrors } from "./plan.mjs";
 
 const OK = "2026-12-23";
 const plan = (ok, ...states) =>
-  `# x\n\n## ゴール\n\n**計画の OK:** ${ok}\n\n## 作る順番\n\n| 番号 | 中身 | 前提条件 | 状態 |\n| --- | --- | --- | --- |\n${states.map((s, i) => `| T${i + 1} | ${i === 0 ? "土台。検査" : "画面 a \\| b"} | なし | ${s} |`).join("\n")}\n`;
+  `# x\n\n## ゴール\n\n**計画の OK:** ${ok}\n\n## 作る順番\n\n| 番号 | 中身 | 前提条件 | 入れ先 | 状態 |\n| --- | --- | --- | --- | --- |\n${states.map((s, i) => `| T${i + 1} | ${i === 0 ? "土台。検査" : "画面 a \\| b"} | なし | ${i === 0 ? "main" : "`release/v1`"} | ${s} |`).join("\n")}\n`;
 // ファイルの名前の大文字と小文字を分けないことも、いっしょに確かめる
 const FILES = BASE.map((f) => f.replace("pull_request_template", "PULL_REQUEST_TEMPLATE"));
 
@@ -25,7 +25,7 @@ test("土台が完了なら、ひな形のファイルを求める", () => {
 test("決めた言葉のほかの状態を止める", () => assert.match(planErrors(plan("まだ", "", "OK 待ち"), []).join("\n"), /状態「OK 待ち」は使えない/));
 test("ほかの欄に「土台」と書いた行を、土台と見なさない", () => {
   const text = plan(OK, "", "作業中").replace("画面 a \\| b | なし", "画面 a \\| b | 土台");
-  assert.ok(text.includes("| 土台 | 作業中 |"));
+  assert.ok(text.includes("| 土台 | `release/v1` | 作業中 |"));
   assert.match(planErrors(text, []).join("\n"), /土台が済んでいない/);
 });
 test("土台の行も表もない計画を止める", () => {
@@ -49,4 +49,45 @@ test("土台を 2 行に分けたら、両方が済むまでほかを始めな�
   const two = (a, b, c) => plan(OK, a, b, c).replace("画面 a", "土台の検査");
   assert.deepEqual(planErrors(two("完了", "作業中", ""), []), []);
   assert.match(planErrors(two("完了", "作業中", "作業中"), FILES).join("\n"), /土台が済んでいない/);
+});
+
+/** main へ出す PR を確かめる。書かなければ、土台が済んだあとに 2 番を終える、作業のブランチからの PR */
+const into = (pr = {}) => targetErrors({ before: plan(OK, "完了", "", ""), after: plan(OK, "完了", "完了", ""), head: "claude/x", startsReleases: false, ...pr }).join("\n");
+test("release にためるタスクを、ほかのブランチから main へ入れると止める", () => {
+  assert.match(into(), /T2 の入れ先は release\/v1/);
+  assert.match(into({ after: plan(OK, "完了", "作業中", "") }), /T2/);
+  assert.equal(into({ head: "release/v1", startsReleases: true }), "");
+});
+test("同じ PR で入れ先を main に書き換えても止める", () => assert.match(into({ after: plan(OK, "完了", "完了", "").replaceAll("`release/v1`", "main") }), /T2/));
+test("タスクの状態を変えない PR と、入れ先が main のタスクは止めない", () => {
+  assert.equal(into({ after: plan(OK, "完了", "", "") }), "");
+  const main = (...states) => plan(OK, ...states).replace("`release/v1`", "main（役割が main からしか借りられない）");
+  assert.equal(into({ before: main("完了", "", ""), after: main("完了", "完了", "") }), "");
+});
+test("計画のないリポジトリと、公開まで済んだ計画は止めない", () => {
+  assert.equal(into({ before: "", after: "" }), "");
+  assert.equal(into({ before: "", after: "# x\n\n| 中身 | 状態 |\n| --- | --- |\n| 画面 | 作業中 |\n" }), "");
+  assert.equal(into({ before: plan(OK, "完了", "完了"), after: plan(OK, "完了", "完了"), startsReleases: true }), "");
+});
+test("番号が同じなら、行を足しても、中身を書き直しても、同じタスクと比べる", () => {
+  const rows = (...list) => `**計画の OK:** ${OK}\n\n## 作る順番\n\n| 番号 | 中身 | 入れ先 | 状態 |\n| --- | --- | --- | --- |\n${list.map((r) => `| ${r.join(" | ")} |`).join("\n")}\n`;
+  const before = rows(["T1", "土台", "main", "完了"], ["T2", "画面", "release/v1", "完了"], ["T3", "公開", "main", ""]);
+  const after = (state) => rows(["T1", "土台", "main", "完了"], ["T4", "検索", "release/v1", state], ["T2", "画面と一覧", "release/v1", "完了"], ["T3", "公開", "main", ""]);
+  assert.equal(into({ before, after: after("") }), "");
+  assert.match(into({ before, after: after("完了") }), /T4 の入れ先は release\/v1/);
+});
+test("番号のない行と、番号の重なりを止める", () => {
+  assert.match(planErrors(plan("まだ", "", "", "").replace("| T3 |", "| T2 |"), []).join("\n"), /番号「T2」が空か、ほかの行と同じ/);
+  assert.match(planErrors(plan("まだ", "", "").replace("| T2 |", "|  |"), []).join("\n"), /番号「」が空か/);
+});
+test("release が main へ入ったあとの、残りの直しは止めない", () => assert.equal(into({ before: plan(OK, "完了", "作業中", "完了"), after: plan(OK, "完了", "完了", "完了"), startsReleases: true }), ""));
+test("検査の間にほかの PR が入り、古い計画と比べても止めない", () => assert.equal(into({ before: plan(OK, "完了", "完了", ""), after: plan(OK, "完了", "", "") }), ""));
+test("土台は main に入れてよいが、版を出す仕組みは一緒に入れない", () => {
+  const base = { before: "", after: plan(OK, "完了", "", "") };
+  assert.equal(into(base), "");
+  assert.match(into({ ...base, startsReleases: true }), /release の側で足す/);
+});
+test("入れ先のない計画と、決めた形のほかの入れ先を止める", () => {
+  assert.match(planErrors("**計画の OK:** まだ\n\n## 作る順番\n\n| 番号 | 中身 | 状態 |\n| --- | --- | --- |\n| T1 | 土台 | |\n", []).join("\n"), /「入れ先」の列がない/);
+  assert.match(planErrors(plan("まだ", "", "").replace("`release/v1`", "あとで"), []).join("\n"), /入れ先「あとで」は使えない/);
 });

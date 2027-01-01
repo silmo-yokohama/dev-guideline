@@ -84,7 +84,7 @@ function publish({ changelog = "", fail = "" } = {}) {
 }
 
 /** PR の検査 */
-const check = (title, { base = "main", changelog = "" } = {}) => runStep(CHECK, "題と更新履歴の番号", { PR_TITLE: title, BASE_REF: base, CHANGELOG: changelog });
+const check = (title, { base = "main", head = "claude/x", changelog = "" } = {}) => runStep(CHECK, "題と更新履歴の番号", { PR_TITLE: title, BASE_REF: base, HEAD_REF: head, CHANGELOG: changelog });
 
 const entry = (version) => ({ version });
 
@@ -209,6 +209,25 @@ test("PR の検査: 更新履歴に足した番号を確かめる。場所の書
   assert.match(check("feat: 足す", { changelog: CHANGELOG }).error, /2\.1\.0 に直す/);
   assert.equal(check("feat: 足す").status, 0);
   assert.match(check("fix: 直す", { changelog: "no.json" }).error, /no\.json がない/);
+});
+
+test("PR の検査: release にためるタスクは、release からだけ main に入れる", () => {
+  const plan = (state) => `**計画の OK:** 2027-01-01\n\n## 作る順番\n\n| 番号 | 中身 | 入れ先 | 状態 |\n| --- | --- | --- | --- |\n| T1 | 土台 | main | 完了 |\n| T2 | 画面 | \`release/v1\` | ${state} |\n| T3 | 計算 | \`release/v1\` |  |\n`;
+  const write = (path, text) => {
+    mkdirSync(dirname(join(repo, path)), { recursive: true });
+    writeFileSync(join(repo, path), text);
+    git("add", ".");
+    git("commit", "--quiet", "-m", "x");
+  };
+  write("docs/roadmap.md", plan(""));
+  pushTo("main");
+  assert.equal(check("fix: 直す").status, 0);
+  write("docs/roadmap.md", plan("完了"));
+  assert.match(check("feat: 画面を作る").error, /T2 の入れ先は release\/v1/);
+  assert.equal(check("feat: 画面を作る", { head: "release/v1" }).status, 0);
+  write("docs/roadmap.md", plan(""));
+  write(".github/workflows/release.yml", "");
+  assert.match(check("chore: 版を出す").error, /release の側で足す/);
 });
 
 test("PR の検査: 更新履歴の JSON が壊れているか形が違えば、直す所を知らせる", () => {

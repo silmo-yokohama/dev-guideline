@@ -6,6 +6,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import { changelogProblem, parseChangelog } from "./lib/changelog.mjs";
+import { PLAN, PUBLISHER, targetErrors } from "./lib/plan.mjs";
 import { firstReleaseNote, isValidTitle, latestVersion, nextVersion, releaseNote, TITLE_TYPES, toTag } from "./lib/version.mjs";
 
 const USAGE = `使い方:
@@ -15,6 +16,7 @@ const USAGE = `使い方:
   site-version verify             まだ出していない分で、更新履歴の番号を確かめる
 引数:
   --base {ブランチ}       next と check で、PR を入れる先。書かなければ、既定のブランチ（origin/HEAD。なければ origin/main）
+  --head {ブランチ}       check で、PR の元のブランチ。書けば、計画の入れ先と合うかも見る
   --changelog {ファイル}  サイトの更新履歴の JSON。書かなければ番号を見ない`;
 
 /** @param {string[]} args */
@@ -35,7 +37,7 @@ function readArgs() {
   try {
     const { values, positionals } = parseArgs({
       allowPositionals: true,
-      options: { base: { type: "string", default: "" }, changelog: { type: "string", default: "" } },
+      options: { base: { type: "string", default: "" }, changelog: { type: "string", default: "" }, head: { type: "string", default: "" } },
     });
     return { ...values, command: positionals[0], value: positionals[1] };
   } catch {
@@ -43,7 +45,7 @@ function readArgs() {
   }
 }
 
-const { command, value, base: givenBase, changelog } = readArgs();
+const { command, value, base: givenBase, changelog, head } = readArgs();
 const needsValue = ["next", "check", "note"].includes(command);
 if (!(needsValue && value) && command !== "verify") {
   console.error(USAGE);
@@ -114,12 +116,27 @@ function checkChangelog(version) {
   }
 }
 
+/** 計画で release にためると決めたものが、main へ直接入ろうとしていれば返す */
+function checkTarget() {
+  // 検査の間に main が進んでも、ほかの PR の変更を数えないよう、分かれた所と比べる
+  const fork = git("merge-base", targetBranch(), "HEAD").trim();
+  /** @param {string} path */
+  const readFork = (path) => (git("ls-tree", "--name-only", fork, "--", path) ? git("show", `${fork}:${path}`) : "");
+  return targetErrors({
+    before: readFork(PLAN),
+    after: readCurrent(PLAN) ?? "",
+    head,
+    startsReleases: existsSync(PUBLISHER) && !readFork(PUBLISHER),
+  });
+}
+
 if (command === "next") {
   console.log(versionAfterMerge(value));
 } else if (command === "check") {
   report([
     isValidTitle(value) ? undefined : `PR の題が「種類: 変えたこと」の形でない。種類は ${TITLE_TYPES.join("、")}。大規模な修正は「feat!:」のように ! を付ける`,
     checkChangelog(versionAfterMerge(value)),
+    ...(head ? checkTarget() : []),
   ]);
 } else {
   const commits = unreleasedCommits("HEAD");

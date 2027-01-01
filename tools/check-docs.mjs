@@ -7,7 +7,7 @@ import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { linkErrors, stripFences, targetError } from "./lib/markdown.mjs";
-import { planErrors } from "./lib/plan.mjs";
+import { PLAN, planErrors } from "./lib/plan.mjs";
 
 const SPEC = "(?:OVW|SCR|PRC|API)";
 const DESIGN = "(?:ARC|DAT)";
@@ -162,7 +162,7 @@ export function checkDocs(root, files) {
   const unused = [...sections.keys()].filter((id) => !used.has(id) && !wide.has(id));
   if (unused.length > 0) notes.push(`どこからも指されていない節: ${unused.join("、")}`);
 
-  if (files.includes("docs/roadmap.md")) errors.push(...planErrors(readFileSync(join(root, "docs/roadmap.md"), "utf8"), files));
+  if (files.includes(PLAN)) errors.push(...planErrors(readFileSync(join(root, PLAN), "utf8"), files));
   errors.push(...linkErrors(root, live.filter((f) => f.endsWith(".md")).map((f) => join(root, f)), exists));
   return { errors, notes, sections: sections.size, refs: refs.length };
 }

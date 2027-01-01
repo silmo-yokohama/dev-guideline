@@ -1,7 +1,7 @@
 # 仕様: release/README.md
-# main へ出す PR で呼び、題の形と、サイトの更新履歴に足した番号を確かめる。読むだけなので、呼ぶ側のジョブは contents: read でよい
+# main へ出す PR で呼び、題の形、サイトの更新履歴に足した番号、計画のタスクの入れ先を確かめる。読むだけなので、呼ぶ側のジョブは contents: read でよい
 name: site release check
-description: PR の題の形と、サイトの更新履歴に足した番号を確かめる
+description: PR の題の形、サイトの更新履歴に足した番号、計画のタスクの入れ先を確かめる
 
 inputs:
   changelog:
@@ -27,5 +27,6 @@ runs:
         # 題は誰でも書けるので、コマンドに埋め込まず、環境変数で渡す
         PR_TITLE: ${{ inputs.title || github.event.pull_request.title }}
         BASE_REF: ${{ github.base_ref }}
+        HEAD_REF: ${{ github.head_ref }}
         CHANGELOG: ${{ inputs.changelog }}
-      run: node "${GITHUB_ACTION_PATH}/../../tools/site-version.mjs" check --base "origin/${BASE_REF}" --changelog "${CHANGELOG}" -- "${PR_TITLE}"
+      run: node "${GITHUB_ACTION_PATH}/../../tools/site-version.mjs" check --base "origin/${BASE_REF}" --head "${HEAD_REF}" --changelog "${CHANGELOG}" -- "${PR_TITLE}"
