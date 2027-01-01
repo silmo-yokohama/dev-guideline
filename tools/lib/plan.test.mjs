@@ -69,18 +69,16 @@ test("計画のないリポジトリと、公開まで済んだ計画は止め�
   assert.equal(into({ before: "", after: "# x\n\n| 中身 | 状態 |\n| --- | --- |\n| 画面 | 作業中 |\n" }), "");
   assert.equal(into({ before: plan(OK, "完了", "完了"), after: plan(OK, "完了", "完了"), startsReleases: true }), "");
 });
-test("番号を振り直しても、中身を書き直しても、同じタスクと比べる", () => {
+test("番号が同じなら、行を足しても、中身を書き直しても、同じタスクと比べる", () => {
   const rows = (...list) => `**計画の OK:** ${OK}\n\n## 作る順番\n\n| 番号 | 中身 | 入れ先 | 状態 |\n| --- | --- | --- | --- |\n${list.map((r) => `| ${r.join(" | ")} |`).join("\n")}\n`;
-  const before = rows(["T1", "土台", "main", "完了"], ["T2", "画面", "release/v1", "完了"], ["T3", "計算", "release/v1", "完了"], ["T4", "公開", "main", ""]);
-  // 終わったタスクの前に行を足して番号をずらす
-  assert.equal(into({ before, after: rows(["T1", "土台", "main", "完了"], ["T2", "検索", "release/v1", ""], ["T3", "画面", "release/v1", "完了"], ["T4", "計算", "release/v1", "完了"], ["T5", "公開", "main", ""]) }), "");
-  // 番号の欄が空でも、中身で見分ける
-  assert.match(into({ before: rows(["", "土台", "main", "完了"], ["", "画面", "release/v1", "完了"], ["", "計算", "release/v1", ""]), after: rows(["", "土台", "main", "完了"], ["", "画面", "release/v1", "完了"], ["", "計算", "release/v1", "完了"]) }), /の入れ先は release/);
-  // 中身を書き直しただけのタスクは、新しく始めたと見なさない
-  assert.equal(into({ before, after: before.replace("計算", "計算と一覧") }), "");
-  // 中身と入れ先を一緒に書き直しても、前の入れ先で見る
-  const open = rows(["T1", "土台", "main", "完了"], ["T2", "画面", "release/v1", ""]);
-  assert.match(into({ before: open, after: rows(["T1", "土台", "main", "完了"], ["T2", "画面と一覧", "main", "完了"]) }), /T2 の入れ先は release\/v1/);
+  const before = rows(["T1", "土台", "main", "完了"], ["T2", "画面", "release/v1", "完了"], ["T3", "公開", "main", ""]);
+  const after = (state) => rows(["T1", "土台", "main", "完了"], ["T4", "検索", "release/v1", state], ["T2", "画面と一覧", "release/v1", "完了"], ["T3", "公開", "main", ""]);
+  assert.equal(into({ before, after: after("") }), "");
+  assert.match(into({ before, after: after("完了") }), /T4 の入れ先は release\/v1/);
+});
+test("番号のない行と、番号の重なりを止める", () => {
+  assert.match(planErrors(plan("まだ", "", "", "").replace("| T3 |", "| T2 |"), []).join("\n"), /番号「T2」が空か、ほかの行と同じ/);
+  assert.match(planErrors(plan("まだ", "", "").replace("| T2 |", "|  |"), []).join("\n"), /番号「」が空か/);
 });
 test("release が main へ入ったあとの、残りの直しは止めない", () => assert.equal(into({ before: plan(OK, "完了", "作業中", "完了"), after: plan(OK, "完了", "完了", "完了"), startsReleases: true }), ""));
 test("検査の間にほかの PR が入り、古い計画と比べても止めない", () => assert.equal(into({ before: plan(OK, "完了", "完了", ""), after: plan(OK, "完了", "", "") }), ""));

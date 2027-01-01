@@ -30,7 +30,7 @@
 
 1. `release/v1` がまだなければ、main から切る。前に使った名前は使い回さない
 2. `release/v1` から作業のブランチを切り、`release/v1` へ PR を出す。検査と AI レビューは、main へ出すときと同じ
-3. main が変わったら、そのたびに `release/v1` へ取り込む
+3. main が変わったら `release/v1` へ取り込む。まとめてよいときと、ぶつかったときの入れ方は、共通の [FLOW-14](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-14) の「main の取り込み」にある
 4. ためるものが全部そろったら、`release/v1` から main へ PR を出す
 5. main に入ったら、`release/v1` は消す
 

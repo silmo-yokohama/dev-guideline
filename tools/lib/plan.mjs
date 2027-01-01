@@ -20,7 +20,7 @@ const cells = (line) => line.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).m
 /**
  * 「作る順番」の表を読む
  * @param {string[]} lines コードの囲みを外した行
- * @returns {{ names: string[], rows: { at: string, id: string, work: string, base: boolean, text: string, state: string, target: string | undefined }[] }}
+ * @returns {{ names: string[], rows: { at: string, id: string, base: boolean, text: string, state: string, target: string | undefined }[] }}
  */
 function planTable(lines) {
   const start = lines.findIndex((l) => /^## 作る順番\s*$/.test(l));
@@ -33,7 +33,7 @@ function planTable(lines) {
     const row = cells(lines[i]);
     // 「完了（#3）」のような添え書きは外して比べる
     const state = (row[column] ?? "").replace(/\s*[（(].*$/, "");
-    rows.push({ at: `${PLAN}:${i + 1}`, id: row[0], work: row[work] ?? "", base: (row[work] ?? "").startsWith("土台"), text: row.join(" "), state, target: to < 0 ? undefined : (row[to] ?? "").replaceAll("`", "") });
+    rows.push({ at: `${PLAN}:${i + 1}`, id: row[0], base: (row[work] ?? "").startsWith("土台"), text: row.join(" "), state, target: to < 0 ? undefined : (row[to] ?? "").replaceAll("`", "") });
   }
   return { names, rows };
 }
@@ -61,16 +61,14 @@ export function targetErrors({ before, after, head, startsReleases }) {
   const lines = toLines(after);
   if (approval(lines) === undefined) return [];
   const { rows } = planTable(lines);
-  const old = planTable(toLines(before)).rows;
-  const works = new Set(rows.map((row) => row.work));
-  // 番号を振り直しても、中身を書き直しても、同じタスクの前の行を見つける。中身がほかの番号へ移った行は、番号が同じでも別のタスク
-  const previous = (row) => old.find((o) => o.id === row.id && o.work === row.work) ?? old.find((o) => o.work === row.work) ?? old.find((o) => o.id === row.id && !works.has(o.work));
+  // 番号で前の行を見つける。だから、番号は振り直さない（planErrors が、番号のない行と重なりを止める）
+  const old = new Map(planTable(toLines(before)).rows.map((row) => [row.id, row]));
   // main でもう始まっているタスクは、release が入ったあとの続きなので見ない
-  const moved = rows.filter((row) => STARTED.has(row.state) && !STARTED.has(previous(row)?.state));
+  const moved = rows.filter((row) => STARTED.has(row.state) && !STARTED.has(old.get(row.id)?.state));
   // 同じ PR で入れ先を書き換えても、前の入れ先で見る
   const errors = moved.flatMap((row) => {
-    const target = [previous(row)?.target, row.target].find((to) => RELEASE.test(to ?? ""));
-    return target ? [`${row.at}: ${row.id} の入れ先は ${target}。main ではなく、そこへ PR を出す（FLOW-14）`] : [];
+    const target = [old.get(row.id)?.target, row.target].find((to) => RELEASE.test(to ?? ""));
+    return target ? [`${row.at}: ${row.id} の入れ先は ${target}。main ではなく、そこへ PR を出す（FLOW-14）。計画の番号を振り直したのなら、前の番号に戻す`] : [];
   });
   const waiting = rows.some((row) => RELEASE.test(row.target ?? "") && row.state === "");
   if (startsReleases && waiting) errors.push(`${PUBLISHER}: release にためるタスクが残っている間は足さない。公開の前に 1.0.0 が出る。release の側で足す（FLOW-14、FLOW-16）`);
@@ -92,6 +90,10 @@ export function planErrors(text, files) {
   const base = rows.filter((r) => r.base);
   if (base.length === 0) return [`${PLAN}: 「作る順番」に、「土台」で始まる行がない（ROLE-11）`];
   const errors = rows.filter((r) => !STATES.has(r.state)).map((r) => `${r.at}: 状態「${r.state}」は使えない。空、作業中、完了、やめたのどれかにする（ROLE-11）`);
+  // 入れ先の検査が、番号で前の計画と比べるため
+  rows.forEach((r, i) => {
+    if (!r.id || rows.findIndex((o) => o.id === r.id) < i) errors.push(`${r.at}: 番号「${r.id}」が空か、ほかの行と同じ。タスクごとに違う番号を付ける（ROLE-11）`);
+  });
   // 終わっていないタスクの入れ先を決めずに始めると、全部が main へ入り、公開の前に版が上がる
   for (const r of rows.filter((row) => !ENDED.has(row.state))) {
     if (r.target === undefined) { errors.push(`${PLAN}: 「作る順番」に「入れ先」の列がない。main か release/名前 を書く（FLOW-14）`); break; }
