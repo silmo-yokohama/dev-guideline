@@ -21,13 +21,13 @@
   },
   "devDependencies": {
     "eslint": "10.17.0",
-    "markdownlint-cli2": "0.24.2",
-    "textlint": "16.1.4",
+    "markdownlint-cli2": "0.25.0",
+    "textlint": "16.2.1",
     "textlint-rule-preset-ai-writing": "1.1.0",
     "textlint-rule-preset-ja-technical-writing": "12.1.0"
   },
   "peerDependencies": {
-    "textlint": "16.1.4",
+    "textlint": "16.2.1",
     "textlint-rule-preset-ai-writing": "1.1.0",
     "textlint-rule-preset-ja-technical-writing": "12.1.0"
   },
